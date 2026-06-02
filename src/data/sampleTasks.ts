@@ -1,0 +1,91 @@
+import type { Task } from "../types/task";
+
+export function createSampleTasks(todayKey: string): Task[] {
+  const now = new Date().toISOString();
+
+  return [
+    {
+      createdAt: now,
+      date: todayKey,
+      description: "光阑与视场，完成典型题并记录错因。",
+      endTime: "10:30",
+      id: "sample-optics-homework",
+      priority: "high",
+      startTime: "09:00",
+      status: "doing",
+      subtasks: [
+        { done: true, id: "sample-optics-1", title: "整理公式" },
+        { done: true, id: "sample-optics-2", title: "完成 3 道典型题" },
+        { done: false, id: "sample-optics-3", title: "记录错因" },
+      ],
+      tags: ["光学", "考试"],
+      title: "应用光学第五章习题",
+      updatedAt: now,
+    },
+    {
+      createdAt: now,
+      date: todayKey,
+      description: "检查数码管刷新、按键逻辑和状态读取。",
+      endTime: "15:20",
+      id: "sample-keil-debug",
+      priority: "medium",
+      startTime: "14:00",
+      status: "todo",
+      subtasks: [
+        { done: false, id: "sample-keil-1", title: "确认 K0 状态读取" },
+        { done: false, id: "sample-keil-2", title: "检查显示缓冲区" },
+      ],
+      tags: ["单片机", "实验"],
+      title: "Keil C51 显示问题调试",
+      updatedAt: now,
+    },
+    {
+      createdAt: now,
+      date: todayKey,
+      description: "同步任务状态，生成明日安排。",
+      endTime: "22:00",
+      id: "sample-night-review",
+      priority: "medium",
+      startTime: "21:30",
+      status: "todo",
+      subtasks: [
+        { done: false, id: "sample-review-1", title: "复盘今日完成情况" },
+        { done: false, id: "sample-review-2", title: "写下明日三件要事" },
+      ],
+      tags: ["复盘", "计划"],
+      title: "今日复盘与明日计划",
+      updatedAt: now,
+    },
+    {
+      createdAt: now,
+      date: todayKey,
+      description: "补充流程图、关键代码说明和调试截图。",
+      endTime: "18:00",
+      id: "sample-report",
+      priority: "low",
+      startTime: "16:30",
+      status: "done",
+      subtasks: [
+        { done: true, id: "sample-report-1", title: "补充流程图" },
+        { done: true, id: "sample-report-2", title: "整理调试截图" },
+      ],
+      tags: ["实验"],
+      title: "实验报告初稿",
+      updatedAt: now,
+    },
+    {
+      createdAt: now,
+      date: todayKey,
+      description: "把散落笔记整理成可复习的清单。",
+      endTime: "",
+      id: "sample-review-list",
+      priority: "low",
+      startTime: "",
+      status: "todo",
+      subtasks: [],
+      tags: ["复习"],
+      title: "整理量子力学公式清单",
+      updatedAt: now,
+    },
+  ];
+}
