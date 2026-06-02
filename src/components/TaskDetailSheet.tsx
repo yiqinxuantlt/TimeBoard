@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Edit3, PlayCircle, Trash2, X } from "lucide-react";
+import { CheckCircle2, Clock, CopyPlus, Edit3, PlayCircle, Trash2, X } from "lucide-react";
 import type { Task, TaskStatus } from "../types/task";
 import { formatTaskTime } from "../utils/date";
 import { getSubtaskProgress, statusLabels } from "../utils/taskStats";
@@ -9,6 +9,7 @@ interface TaskDetailSheetProps {
   onDelete: (taskId: string) => void;
   onEdit: (taskId: string) => void;
   onFocus: (taskId: string) => void;
+  onSaveAsTemplate: (taskId: string) => void;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
   onToggleSubtask: (taskId: string, subtaskId: string) => void;
   task: Task | null;
@@ -33,6 +34,7 @@ export function TaskDetailSheet({
   onDelete,
   onEdit,
   onFocus,
+  onSaveAsTemplate,
   onStatusChange,
   onToggleSubtask,
   task,
@@ -164,6 +166,14 @@ export function TaskDetailSheet({
           >
             <PlayCircle aria-hidden="true" size={17} />
             开始专注
+          </button>
+          <button
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#F7F1FF] text-sm font-black text-[#8B5CF6]"
+            onClick={() => onSaveAsTemplate(task.id)}
+            type="button"
+          >
+            <CopyPlus aria-hidden="true" size={17} />
+            保存为模板
           </button>
           <button
             className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#EAFBF4] text-sm font-black text-[#16865B]"

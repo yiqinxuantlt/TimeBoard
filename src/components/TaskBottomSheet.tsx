@@ -1,6 +1,8 @@
-import { Plus, Trash2, X } from "lucide-react";
+import { Layers3, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import type { Subtask, Task, TaskDraft, TaskPriority, TaskStatus } from "../types/task";
+import type { Subtask, Task, TaskDraft, TaskPriority, TaskStatus, TaskTemplate } from "../types/task";
+import { templateToDraft } from "../utils/templates";
+import { TemplatePickerSheet } from "./TemplatePickerSheet";
 
 interface TaskBottomSheetProps {
   defaultDate: string;
@@ -8,6 +10,7 @@ interface TaskBottomSheetProps {
   onClose: () => void;
   onSubmit: (draft: TaskDraft) => void;
   task?: Task | null;
+  templates?: TaskTemplate[];
 }
 
 const emptySubtask = (): Subtask => ({
@@ -34,6 +37,7 @@ export function TaskBottomSheet({
   onClose,
   onSubmit,
   task,
+  templates = [],
 }: TaskBottomSheetProps) {
   const initialDraft = useMemo<TaskDraft>(
     () => ({
@@ -51,6 +55,7 @@ export function TaskBottomSheet({
   );
 
   const [draft, setDraft] = useState<TaskDraft>(initialDraft);
+  const [isTemplatePickerOpen, setTemplatePickerOpen] = useState(false);
   const [tagText, setTagText] = useState(initialDraft.tags.join("，"));
   const [titleTouched, setTitleTouched] = useState(false);
 
@@ -109,6 +114,17 @@ export function TaskBottomSheet({
             <X aria-hidden="true" size={20} />
           </button>
         </div>
+
+        {templates.length > 0 ? (
+          <button
+            className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[20px] bg-[#EEF4FF] text-sm font-black text-[#4F7CFF]"
+            onClick={() => setTemplatePickerOpen(true)}
+            type="button"
+          >
+            <Layers3 aria-hidden="true" size={18} />
+            从模板创建
+          </button>
+        ) : null}
 
         <div className="space-y-4">
           <Field label="任务标题">
@@ -241,6 +257,24 @@ export function TaskBottomSheet({
         >
           {task ? "保存修改" : "添加到今日计划"}
         </button>
+        <TemplatePickerSheet
+          isOpen={isTemplatePickerOpen}
+          onClose={() => setTemplatePickerOpen(false)}
+          onSelectTemplate={(template) => {
+            const templateDraft = templateToDraft(template, draft.date);
+            setDraft((current) => ({
+              ...current,
+              description: templateDraft.description,
+              priority: templateDraft.priority,
+              subtasks: templateDraft.subtasks,
+              tags: templateDraft.tags,
+              title: templateDraft.title,
+            }));
+            setTagText(templateDraft.tags.join("，"));
+            setTemplatePickerOpen(false);
+          }}
+          templates={templates}
+        />
       </section>
     </div>
   );

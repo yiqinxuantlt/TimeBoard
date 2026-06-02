@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Header } from "../components/Header";
+import { InboxSection } from "../components/InboxSection";
 import { KanbanBoard } from "../components/KanbanBoard";
 import type { Task } from "../types/task";
 import { getTasksForDate, getWeeklyCompletionRate } from "../utils/taskStats";
@@ -8,11 +9,22 @@ import { getTasksForDate, getWeeklyCompletionRate } from "../utils/taskStats";
 interface BoardPageProps {
   onAddTask: () => void;
   onOpenTask: (taskId: string) => void;
+  onScheduleTask: (taskId: string, date: string) => void;
+  inboxTasks: Task[];
   tasks: Task[];
   todayKey: string;
+  tomorrowKey: string;
 }
 
-export function BoardPage({ onAddTask, onOpenTask, tasks, todayKey }: BoardPageProps) {
+export function BoardPage({
+  inboxTasks,
+  onAddTask,
+  onOpenTask,
+  onScheduleTask,
+  tasks,
+  todayKey,
+  tomorrowKey,
+}: BoardPageProps) {
   const [filter, setFilter] = useState<"all" | "today">("all");
   const visibleTasks = filter === "today" ? getTasksForDate(tasks, todayKey) : tasks;
   const weeklyRate = getWeeklyCompletionRate(tasks, todayKey);
@@ -65,6 +77,17 @@ export function BoardPage({ onAddTask, onOpenTask, tasks, todayKey }: BoardPageP
         <div className="mt-6 flex items-center justify-between">
           <h2 className="text-xl font-black">横向看板</h2>
           <span className="text-sm font-extrabold text-white/48">点击卡片修改状态</span>
+        </div>
+
+        <div className="mt-4">
+          <InboxSection
+            dark
+            onOpenTask={onOpenTask}
+            onScheduleTask={onScheduleTask}
+            tasks={inboxTasks}
+            todayKey={todayKey}
+            tomorrowKey={tomorrowKey}
+          />
         </div>
 
         <div className="mt-4">

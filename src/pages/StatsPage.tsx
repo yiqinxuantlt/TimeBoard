@@ -1,7 +1,8 @@
 import { CheckCircle2, ClipboardList, Flame, Gauge, Timer } from "lucide-react";
 import { Header } from "../components/Header";
 import { StatsCard } from "../components/StatsCard";
-import type { Task } from "../types/task";
+import type { DailyReview, Task } from "../types/task";
+import { getRecentReviews } from "../utils/reviewStats";
 import {
   getCompletionRate,
   getStatusCounts,
@@ -12,10 +13,11 @@ import {
 
 interface StatsPageProps {
   tasks: Task[];
+  reviews: DailyReview[];
   todayKey: string;
 }
 
-export function StatsPage({ tasks, todayKey }: StatsPageProps) {
+export function StatsPage({ reviews, tasks, todayKey }: StatsPageProps) {
   const todayTasks = getTasksForDate(tasks, todayKey);
   const counts = getStatusCounts(tasks);
   const todayDone = todayTasks.filter((task) => task.status === "done").length;
@@ -65,6 +67,34 @@ export function StatsPage({ tasks, todayKey }: StatsPageProps) {
               <span className="w-8 text-right text-sm font-black text-[#111827]">{counts[status]}</span>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-[28px] border border-white bg-white/88 p-5 shadow-[0_18px_40px_rgba(112,128,158,0.14)]">
+        <h2 className="mb-4 text-xl font-black text-[#111827]">最近 7 天复盘</h2>
+        <div className="space-y-3">
+          {getRecentReviews(reviews, 7).length > 0 ? (
+            getRecentReviews(reviews, 7).map((review) => {
+              const reviewTasks = getTasksForDate(tasks, review.date);
+              return (
+                <article className="rounded-[20px] bg-[#F8FAFD] p-4" key={review.id}>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-black text-[#111827]">{review.date}</p>
+                    <span className="rounded-full bg-[#EAF0FF] px-3 py-1 text-xs font-black text-[#4F7CFF]">
+                      {getCompletionRate(reviewTasks)}%
+                    </span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-sm font-semibold leading-5 text-[#7B879C]">
+                    {review.summary || review.tomorrowFocus || "这天留下了一条复盘记录。"}
+                  </p>
+                </article>
+              );
+            })
+          ) : (
+            <div className="rounded-[20px] bg-[#F8FAFD] p-5 text-center text-sm font-bold text-[#7B879C]">
+              还没有复盘记录。
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -29,12 +29,45 @@ export interface TimeBoardSettings {
   theme: ThemeSetting;
 }
 
-export interface TimeBoardExport {
+export interface DailyReview {
+  blockers: string;
+  createdAt: string;
+  date: string;
+  id: string;
+  summary: string;
+  tomorrowFocus: string;
+  updatedAt: string;
+}
+
+export interface TaskTemplate {
+  createdAt: string;
+  description: string;
+  id: string;
+  isDefault: boolean;
+  priority: TaskPriority;
+  subtasks: Subtask[];
+  tags: string[];
+  title: string;
+  updatedAt: string;
+}
+
+export interface TimeBoardExportV1 {
   exportedAt: string;
   settings: TimeBoardSettings;
   tasks: Task[];
   version: 1;
 }
+
+export interface TimeBoardExportV2 {
+  dailyReviews: DailyReview[];
+  exportedAt: string;
+  settings: TimeBoardSettings;
+  taskTemplates: TaskTemplate[];
+  tasks: Task[];
+  version: 2;
+}
+
+export type TimeBoardExport = TimeBoardExportV1 | TimeBoardExportV2;
 
 export interface TaskDraft {
   date: string;

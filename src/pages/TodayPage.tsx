@@ -1,4 +1,4 @@
-import { Plus, Search } from "lucide-react";
+import { Moon, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import type { Task } from "../types/task";
 import { formatChineseDate, getTodayKey } from "../utils/date";
@@ -12,25 +12,39 @@ import {
 } from "../utils/taskStats";
 import { DateStrip } from "../components/DateStrip";
 import { Header } from "../components/Header";
+import { InboxSection } from "../components/InboxSection";
 import { ProgressCard } from "../components/ProgressCard";
+import { RescheduleCard } from "../components/RescheduleCard";
 import { Timeline } from "../components/Timeline";
 
 interface TodayPageProps {
   onAddTask: (date: string) => void;
   onCompleteTask: (taskId: string) => void;
+  onMoveTaskToInbox: (taskId: string) => void;
   onOpenTask: (taskId: string) => void;
+  onOpenReview: (date: string) => void;
   onSelectDate: (date: string) => void;
+  onScheduleTask: (taskId: string, date: string) => void;
+  overdueTasks: Task[];
+  inboxTasks: Task[];
   selectedDate: string;
   tasks: Task[];
+  tomorrowKey: string;
 }
 
 export function TodayPage({
   onAddTask,
   onCompleteTask,
+  onMoveTaskToInbox,
   onOpenTask,
+  onOpenReview,
   onSelectDate,
+  onScheduleTask,
+  overdueTasks,
+  inboxTasks,
   selectedDate,
   tasks,
+  tomorrowKey,
 }: TodayPageProps) {
   const [view, setView] = useState<"status" | "timeline">("timeline");
   const todayTasks = getTasksForDate(tasks, selectedDate);
@@ -56,7 +70,17 @@ export function TodayPage({
         title="今天的节奏"
       />
 
-      <div className="mt-7">
+      <div className="mt-6">
+        <RescheduleCard
+          onMoveToInbox={onMoveTaskToInbox}
+          onSchedule={(taskId, target) =>
+            onScheduleTask(taskId, target === "today" ? todayKey : tomorrowKey)
+          }
+          tasks={overdueTasks}
+        />
+      </div>
+
+      <div className={overdueTasks.length > 0 ? "mt-5" : "mt-7"}>
         <ProgressCard
           completed={counts.done}
           doing={counts.doing}
@@ -114,6 +138,32 @@ export function TodayPage({
           </section>
         )}
       </div>
+
+      <div className="mt-6">
+        <InboxSection
+          onOpenTask={onOpenTask}
+          onScheduleTask={onScheduleTask}
+          tasks={inboxTasks}
+          todayKey={todayKey}
+          tomorrowKey={tomorrowKey}
+        />
+      </div>
+
+      <button
+        className="mt-6 flex min-h-16 w-full items-center gap-3 rounded-[26px] border border-white bg-white/82 p-4 text-left shadow-[0_16px_34px_rgba(112,128,158,0.12)]"
+        onClick={() => onOpenReview(selectedDate)}
+        type="button"
+      >
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3EEFF] text-[#8B5CF6]">
+          <Moon aria-hidden="true" size={21} />
+        </span>
+        <span>
+          <span className="block text-base font-black text-[#111827]">每日复盘</span>
+          <span className="mt-1 block text-sm font-semibold text-[#7B879C]">
+            快速记录总结、卡点和明日重点
+          </span>
+        </span>
+      </button>
 
       <button
         aria-label="添加任务"

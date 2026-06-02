@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { BottomNav } from "./components/BottomNav";
+import { DailyReviewSheet } from "./components/DailyReviewSheet";
 import { TaskBottomSheet } from "./components/TaskBottomSheet";
 import { TaskDetailSheet } from "./components/TaskDetailSheet";
 import { createSampleTasks } from "./data/sampleTasks";
@@ -11,22 +12,32 @@ import { StatsPage } from "./pages/StatsPage";
 import { TodayPage } from "./pages/TodayPage";
 import type {
   AppTab,
+  DailyReview,
   Task,
   TaskDraft,
   TaskStatus,
+  TaskTemplate,
   TimeBoardSettings,
 } from "./types/task";
 import { getTodayKey } from "./utils/date";
+import { getInboxTasks, getOverdueTasks, getTomorrowKey } from "./utils/reschedule";
+import { getReviewForDate } from "./utils/reviewStats";
 import {
   createExportPayload,
   defaultSettings,
+  defaultTaskTemplates,
   parseImportPayload,
+  REVIEWS_STORAGE_KEY,
   SETTINGS_STORAGE_KEY,
   TASKS_STORAGE_KEY,
+  TEMPLATES_STORAGE_KEY,
 } from "./utils/storage";
+import { getCompletionRate, getStatusCounts, getTasksForDate } from "./utils/taskStats";
+import { taskToTemplate } from "./utils/templates";
 
 export default function App() {
   const todayKey = getTodayKey();
+  const tomorrowKey = getTomorrowKey(todayKey);
   const [tasks, setTasks] = useLocalStorage<Task[]>(
     TASKS_STORAGE_KEY,
     createSampleTasks(todayKey),
@@ -35,6 +46,14 @@ export default function App() {
     SETTINGS_STORAGE_KEY,
     defaultSettings,
   );
+  const [dailyReviews, setDailyReviews] = useLocalStorage<DailyReview[]>(
+    REVIEWS_STORAGE_KEY,
+    [],
+  );
+  const [taskTemplates, setTaskTemplates] = useLocalStorage<TaskTemplate[]>(
+    TEMPLATES_STORAGE_KEY,
+    defaultTaskTemplates,
+  );
   const [activeTab, setActiveTab] = useState<AppTab>("today");
   const [selectedDate, setSelectedDate] = useState(todayKey);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -42,6 +61,7 @@ export default function App() {
   const [focusTaskId, setFocusTaskId] = useState<string | null>(null);
   const [sheetDefaultDate, setSheetDefaultDate] = useState(todayKey);
   const [isTaskSheetOpen, setTaskSheetOpen] = useState(false);
+  const [reviewDate, setReviewDate] = useState<string | null>(null);
   const [importMessage, setImportMessage] = useState("");
 
   const selectedTask = useMemo(
@@ -52,6 +72,11 @@ export default function App() {
     () => tasks.find((task) => task.id === editingTaskId) || null,
     [editingTaskId, tasks],
   );
+  const overdueTasks = useMemo(() => getOverdueTasks(tasks, todayKey), [tasks, todayKey]);
+  const inboxTasks = useMemo(() => getInboxTasks(tasks), [tasks]);
+  const reviewTasks = getTasksForDate(tasks, reviewDate || todayKey);
+  const reviewCounts = getStatusCounts(reviewTasks);
+  const currentReview = getReviewForDate(dailyReviews, reviewDate || todayKey);
 
   function openCreateTask(date = todayKey) {
     setSheetDefaultDate(date);
@@ -136,8 +161,68 @@ export default function App() {
     );
   }
 
+  function scheduleTask(taskId: string, date: string) {
+    const now = new Date().toISOString();
+    setTasks((current) =>
+      current.map((task) => (task.id === taskId ? { ...task, date, updatedAt: now } : task)),
+    );
+  }
+
+  function moveTaskToInbox(taskId: string) {
+    const now = new Date().toISOString();
+    setTasks((current) =>
+      current.map((task) =>
+        task.id === taskId
+          ? { ...task, date: "", endTime: "", startTime: "", updatedAt: now }
+          : task,
+      ),
+    );
+  }
+
+  function saveDailyReview(reviewDraft: Omit<DailyReview, "createdAt" | "id" | "updatedAt">) {
+    const now = new Date().toISOString();
+    setDailyReviews((current) => {
+      const existing = current.find((review) => review.date === reviewDraft.date);
+      if (existing) {
+        return current.map((review) =>
+          review.date === reviewDraft.date
+            ? { ...review, ...reviewDraft, updatedAt: now }
+            : review,
+        );
+      }
+
+      return [
+        {
+          ...reviewDraft,
+          createdAt: now,
+          id: createId(),
+          updatedAt: now,
+        },
+        ...current,
+      ];
+    });
+    setReviewDate(null);
+  }
+
+  function saveTaskAsTemplate(taskId: string) {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task || !task.title.trim()) return;
+
+    const now = new Date().toISOString();
+    setTaskTemplates((current) => [
+      {
+        ...taskToTemplate(task),
+        createdAt: now,
+        id: createId(),
+        updatedAt: now,
+      },
+      ...current,
+    ]);
+    setImportMessage(`已将“${task.title}”保存为模板。`);
+  }
+
   function exportData() {
-    const payload = createExportPayload(tasks, settings);
+    const payload = createExportPayload(tasks, settings, dailyReviews, taskTemplates);
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
@@ -156,6 +241,10 @@ export default function App() {
       const payload = parseImportPayload(text);
       setTasks(payload.tasks);
       setSettings(payload.settings);
+      if (payload.version === 2) {
+        setDailyReviews(payload.dailyReviews);
+        setTaskTemplates(payload.taskTemplates);
+      }
       setImportMessage("导入成功，TimeBoard 已恢复本地数据。");
     } catch {
       setImportMessage("导入失败：请选择 TimeBoard 导出的 JSON 文件。");
@@ -166,9 +255,12 @@ export default function App() {
     if (!window.confirm("确认清空全部 TimeBoard 本地数据吗？此操作无法撤销。")) return;
     setTasks([]);
     setSettings(defaultSettings);
+    setDailyReviews([]);
+    setTaskTemplates(defaultTaskTemplates);
     setSelectedTaskId(null);
     setEditingTaskId(null);
     setFocusTaskId(null);
+    setReviewDate(null);
     setImportMessage("全部本地数据已清空。");
   }
 
@@ -176,10 +268,13 @@ export default function App() {
     if (activeTab === "board") {
       return (
         <BoardPage
+          inboxTasks={inboxTasks}
           onAddTask={() => openCreateTask(todayKey)}
           onOpenTask={setSelectedTaskId}
+          onScheduleTask={scheduleTask}
           tasks={tasks}
           todayKey={todayKey}
+          tomorrowKey={tomorrowKey}
         />
       );
     }
@@ -197,7 +292,7 @@ export default function App() {
     }
 
     if (activeTab === "stats") {
-      return <StatsPage tasks={tasks} todayKey={todayKey} />;
+      return <StatsPage reviews={dailyReviews} tasks={tasks} todayKey={todayKey} />;
     }
 
     if (activeTab === "settings") {
@@ -215,12 +310,18 @@ export default function App() {
 
     return (
       <TodayPage
+        inboxTasks={inboxTasks}
         onAddTask={openCreateTask}
         onCompleteTask={completeTask}
+        onMoveTaskToInbox={moveTaskToInbox}
+        onOpenReview={setReviewDate}
         onOpenTask={setSelectedTaskId}
+        onScheduleTask={scheduleTask}
         onSelectDate={setSelectedDate}
+        overdueTasks={overdueTasks}
         selectedDate={selectedDate}
         tasks={tasks}
+        tomorrowKey={tomorrowKey}
       />
     );
   }
@@ -242,6 +343,7 @@ export default function App() {
           setSelectedTaskId(null);
           setActiveTab("focus");
         }}
+        onSaveAsTemplate={saveTaskAsTemplate}
         onStatusChange={changeTaskStatus}
         onToggleSubtask={toggleSubtask}
         task={selectedTask}
@@ -255,6 +357,17 @@ export default function App() {
         }}
         onSubmit={submitTask}
         task={editingTask}
+        templates={taskTemplates}
+      />
+      <DailyReviewSheet
+        completed={reviewCounts.done}
+        completionRate={getCompletionRate(reviewTasks)}
+        date={reviewDate || todayKey}
+        isOpen={Boolean(reviewDate)}
+        onClose={() => setReviewDate(null)}
+        onSave={saveDailyReview}
+        review={currentReview}
+        unfinished={reviewTasks.length - reviewCounts.done}
       />
     </div>
   );
