@@ -17,7 +17,7 @@ export function StatsCard({ accent = "#4F7CFF", icon: Icon, label, value }: Stat
         <Icon aria-hidden="true" size={20} strokeWidth={2.3} />
       </div>
       <p className="mt-4 text-sm font-extrabold text-[#7B879C]">{label}</p>
-      <p className="mt-1 text-3xl font-black text-[#111827]">{value}</p>
+      <p className="font-metric-serif mt-1 text-3xl font-black text-[#111827]">{value}</p>
     </article>
   );
 }

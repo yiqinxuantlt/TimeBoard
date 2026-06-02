@@ -26,7 +26,7 @@ export function DateStrip({ onSelectDate, selectedDate }: DateStripProps) {
             type="button"
           >
             <span className="block text-xs font-black">{day.weekday}</span>
-            <span className="mt-1 block text-xl font-black">{day.day}</span>
+            <span className="font-metric-serif mt-1 block text-xl font-black">{day.day}</span>
           </button>
         );
       })}

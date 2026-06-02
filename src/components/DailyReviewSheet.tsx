@@ -80,7 +80,7 @@ function ReviewMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-[20px] bg-[#F8FAFD] p-3 text-center">
       <p className="text-xs font-black text-[#7B879C]">{label}</p>
-      <p className="mt-1 text-2xl font-black text-[#111827]">{value}</p>
+      <p className="font-metric-serif mt-1 text-2xl font-black text-[#111827]">{value}</p>
     </div>
   );
 }

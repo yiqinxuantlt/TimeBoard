@@ -131,7 +131,7 @@ export function TodayPage({
                   key={status}
                 >
                   <p className="text-xs font-black text-[#7B879C]">{statusLabels[status]}</p>
-                  <p className="mt-2 text-3xl font-black text-[#111827]">{counts[status]}</p>
+                  <p className="font-metric-serif mt-2 text-3xl font-black text-[#111827]">{counts[status]}</p>
                 </article>
               ))}
             </div>

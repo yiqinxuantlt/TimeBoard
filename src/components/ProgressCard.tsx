@@ -20,7 +20,7 @@ export function ProgressCard({ completed, doing, percent, total }: ProgressCardP
       <div className="relative z-10 flex items-center justify-between gap-5">
         <div className="min-w-0">
           <p className="text-sm font-extrabold text-white/72">今日计划完成度</p>
-          <div className="mt-4 text-[54px] font-black leading-none tracking-normal">{percent}%</div>
+          <div className="font-metric-serif mt-4 text-[54px] font-black leading-none tracking-normal">{percent}%</div>
           <p className="mt-3 max-w-[190px] text-sm font-semibold leading-6 text-white/70">{summary}</p>
         </div>
         <div className="relative h-[104px] w-[104px] shrink-0">
@@ -45,7 +45,7 @@ export function ProgressCard({ completed, doing, percent, total }: ProgressCardP
               strokeWidth="14"
             />
           </svg>
-          <div className="absolute inset-0 flex items-center justify-center text-xl font-black">
+          <div className="font-metric-serif absolute inset-0 flex items-center justify-center text-xl font-black">
             {completed}/{Math.max(total, 1)}
           </div>
         </div>

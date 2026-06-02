@@ -54,7 +54,7 @@ export function FocusTimer({ disabled, minutes, onCompleteTask, taskTitle }: Foc
       <div className="relative mx-auto mt-7 h-56 w-56">
         <div className="absolute inset-0 rounded-full bg-[conic-gradient(#4F7CFF_var(--progress),#E7ECF4_0)] p-3" style={{ "--progress": `${percent}%` } as React.CSSProperties}>
           <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-white shadow-inner">
-            <span className="text-[46px] font-black leading-none text-[#111827]">{display}</span>
+            <span className="font-metric-serif text-[46px] font-black leading-none text-[#111827]">{display}</span>
             <span className="mt-2 text-sm font-extrabold text-[#7B879C]">番茄钟</span>
           </div>
         </div>

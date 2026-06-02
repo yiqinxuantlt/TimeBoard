@@ -102,7 +102,7 @@ function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <article className="rounded-[24px] border border-white/10 bg-white/10 p-5 shadow-[0_18px_36px_rgba(0,0,0,0.16)] backdrop-blur">
       <p className="text-sm font-extrabold text-white/48">{label}</p>
-      <p className="mt-3 text-4xl font-black leading-none text-white">{value}</p>
+      <p className="font-metric-serif mt-3 text-4xl font-black leading-none text-white">{value}</p>
     </article>
   );
 }

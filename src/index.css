@@ -1,16 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  color: #111827;
-  background: #eaf1fa;
-  font-family:
+  --font-body:
     "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei",
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+  --font-serif:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun",
+    serif;
+  color: #111827;
+  background: #eaf1fa;
+  font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+.font-display-serif {
+  font-family: var(--font-serif);
+  font-kerning: normal;
+}
+
+.font-metric-serif {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 * {
