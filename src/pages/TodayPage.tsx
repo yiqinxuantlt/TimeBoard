@@ -52,7 +52,7 @@ export function TodayPage({
             <Search aria-hidden="true" size={20} />
           </button>
         }
-        eyebrow={`${formatChineseDate(selectedDate)}${selectedDate === todayKey ? " · 首尔" : ""}`}
+        eyebrow={`${formatChineseDate(selectedDate)}${selectedDate === todayKey ? " · 今天" : ""}`}
         title="今天的节奏"
       />
 

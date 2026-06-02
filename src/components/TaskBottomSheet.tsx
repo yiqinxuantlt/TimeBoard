@@ -135,18 +135,19 @@ export function TaskBottomSheet({
             />
           </Field>
 
+          <Field label="日期">
+            <input
+              className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-base font-black text-[#111827]"
+              onChange={(event) => updateDraft("date", event.target.value)}
+              type="date"
+              value={draft.date}
+            />
+          </Field>
+
           <div className="grid grid-cols-2 gap-3">
-            <Field label="日期">
-              <input
-                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-sm font-black text-[#111827]"
-                onChange={(event) => updateDraft("date", event.target.value)}
-                type="date"
-                value={draft.date}
-              />
-            </Field>
             <Field label="开始时间">
               <input
-                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-sm font-black text-[#111827]"
+                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-base font-black text-[#111827]"
                 onChange={(event) => updateDraft("startTime", event.target.value)}
                 type="time"
                 value={draft.startTime}
@@ -157,7 +158,7 @@ export function TaskBottomSheet({
           <div className="grid grid-cols-2 gap-3">
             <Field label="结束时间">
               <input
-                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-sm font-black text-[#111827]"
+                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-base font-black text-[#111827]"
                 onChange={(event) => updateDraft("endTime", event.target.value)}
                 type="time"
                 value={draft.endTime}
@@ -165,7 +166,7 @@ export function TaskBottomSheet({
             </Field>
             <Field label="标签">
               <input
-                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-sm font-black text-[#111827]"
+                className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-base font-black text-[#111827]"
                 onChange={(event) => setTagText(event.target.value)}
                 placeholder="复习，考试"
                 value={tagText}
