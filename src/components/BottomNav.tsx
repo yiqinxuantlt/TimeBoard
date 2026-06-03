@@ -18,7 +18,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
   return (
     <nav
       aria-label="底部导航"
-      className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-28px)] max-w-[398px] -translate-x-1/2 rounded-[28px] border border-white/70 bg-white/82 px-2 py-2 shadow-[0_18px_42px_rgba(17,24,39,0.14)] backdrop-blur-2xl"
+      className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-40 w-[calc(100%-28px)] max-w-[386px] -translate-x-1/2 rounded-[26px] border border-white/75 bg-white/86 px-1.5 py-1.5 shadow-[0_14px_34px_rgba(17,24,39,0.13)] backdrop-blur-2xl"
     >
       <div className="grid grid-cols-5 gap-1">
         {navItems.map((item) => {
@@ -28,7 +28,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
           return (
             <button
               aria-current={isActive ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-bold transition ${
+              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-bold transition active:scale-[0.98] ${
                 isActive ? "text-[#4F7CFF]" : "text-[#96A0B2]"
               }`}
               key={item.tab}
@@ -36,7 +36,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
               type="button"
             >
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-2xl transition ${
+                className={`flex h-7 w-7 items-center justify-center rounded-[16px] transition ${
                   isActive ? "bg-[#EEF4FF] shadow-sm" : "bg-transparent"
                 }`}
               >

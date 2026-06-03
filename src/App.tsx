@@ -327,8 +327,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(135deg,#DDE8F8,#F7F9FE)] text-[#111827]">
-      <div className="mx-auto min-h-screen w-full max-w-[430px] overflow-hidden bg-[#EEF4FB] shadow-[0_0_70px_rgba(48,62,90,0.18)]">
+    <div className="min-h-[100dvh] bg-[linear-gradient(135deg,#DDE8F8,#F7F9FE)] text-[#111827]">
+      <div className="mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-hidden bg-[#EEF4FB] shadow-[0_0_70px_rgba(48,62,90,0.18)]">
         {renderActivePage()}
       </div>
 

@@ -30,14 +30,14 @@ export function BoardPage({
   const weeklyRate = getWeeklyCompletionRate(tasks, todayKey);
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[linear-gradient(160deg,#0F172A_0%,#161F36_50%,#342A62_130%)] px-5 pb-32 pt-7 text-white">
+    <div className="min-h-[100dvh] overflow-x-hidden bg-[linear-gradient(160deg,#0F172A_0%,#161F36_50%,#342A62_130%)] px-4 pb-[calc(104px+env(safe-area-inset-bottom))] pt-5 text-white">
       <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-[#8B5CF6]/20 blur-3xl" />
       <div className="relative z-10">
         <Header
           action={
             <button
               aria-label="添加任务"
-              className="flex h-14 w-14 items-center justify-center rounded-[20px] border border-white/10 bg-white/12 text-white shadow-[0_16px_32px_rgba(0,0,0,0.22)]"
+              className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/12 text-white shadow-[0_12px_26px_rgba(0,0,0,0.2)]"
               onClick={onAddTask}
               type="button"
             >
@@ -49,19 +49,19 @@ export function BoardPage({
           title="任务看板"
         />
 
-        <div className="mt-7 grid grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
           <MetricCard label="总任务" value={String(tasks.length)} />
           <MetricCard label="本周完成率" value={`${weeklyRate}%`} />
         </div>
 
-        <div className="mt-5 rounded-[24px] bg-white/10 p-1.5">
+        <div className="mt-4 rounded-[22px] bg-white/10 p-1">
           <div className="grid grid-cols-2 gap-1">
             {[
               { label: "今天", value: "today" },
               { label: "全部任务", value: "all" },
             ].map((item) => (
               <button
-                className={`min-h-12 rounded-[20px] text-base font-black transition ${
+                className={`min-h-10 rounded-[18px] text-sm font-black transition ${
                   filter === item.value ? "bg-white text-[#111827] shadow-sm" : "text-white/58"
                 }`}
                 key={item.value}
@@ -74,12 +74,12 @@ export function BoardPage({
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-between">
-          <h2 className="text-xl font-black">横向看板</h2>
-          <span className="text-sm font-extrabold text-white/48">点击卡片修改状态</span>
+        <div className="mt-5 flex items-center justify-between">
+          <h2 className="text-lg font-black">横向看板</h2>
+          <span className="text-xs font-extrabold text-white/48">点击卡片修改状态</span>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3">
           <InboxSection
             dark
             onOpenTask={onOpenTask}
@@ -90,7 +90,7 @@ export function BoardPage({
           />
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3">
           <KanbanBoard onOpenTask={onOpenTask} tasks={visibleTasks} />
         </div>
       </div>
@@ -100,9 +100,9 @@ export function BoardPage({
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <article className="rounded-[24px] border border-white/10 bg-white/10 p-5 shadow-[0_18px_36px_rgba(0,0,0,0.16)] backdrop-blur">
+    <article className="rounded-[22px] border border-white/10 bg-white/10 p-4 shadow-[0_14px_30px_rgba(0,0,0,0.14)] backdrop-blur">
       <p className="text-sm font-extrabold text-white/48">{label}</p>
-      <p className="font-metric-serif mt-3 text-4xl font-black leading-none text-white">{value}</p>
+      <p className="font-metric-serif mt-2 text-3xl font-black leading-none text-white">{value}</p>
     </article>
   );
 }

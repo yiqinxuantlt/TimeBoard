@@ -22,7 +22,7 @@ export function FocusPage({
   const focusTask = tasks.find((task) => task.id === focusTaskId) || activeTasks[0] || null;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#E7EDFF_0,#EEF4FB_45%,#F8FAFD_100%)] px-5 pb-32 pt-7">
+    <div className="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#E7EDFF_0,#EEF4FB_45%,#F8FAFD_100%)] px-5 pb-[calc(104px+env(safe-area-inset-bottom))] pt-7">
       <Header eyebrow="番茄钟 · 深度推进" title="专注时间" />
 
       <div className="mt-7">

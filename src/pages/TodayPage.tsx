@@ -55,7 +55,7 @@ export function TodayPage({
   const untimedTasks = getUntimedTasks(todayTasks);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,#DCE8FF_0,#EAF1FA_36%,#F6F9FD_100%)] px-5 pb-32 pt-7">
+    <div className="min-h-[100dvh] bg-[radial-gradient(circle_at_top_left,#DCE8FF_0,#EAF1FA_36%,#F6F9FD_100%)] px-5 pb-[calc(104px+env(safe-area-inset-bottom))] pt-7">
       <Header
         action={
           <button

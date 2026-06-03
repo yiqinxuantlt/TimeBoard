@@ -20,7 +20,7 @@ export function SettingsPage({
   settings,
 }: SettingsPageProps) {
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#E4ECFF_0,#EEF4FB_44%,#F8FAFD_100%)] px-5 pb-32 pt-7">
+    <div className="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#E4ECFF_0,#EEF4FB_44%,#F8FAFD_100%)] px-5 pb-[calc(104px+env(safe-area-inset-bottom))] pt-7">
       <Header eyebrow="本地设置 · TimeBoard" title="我的" />
 
       <section className="mt-7 rounded-[28px] border border-white bg-white/88 p-5 shadow-[0_18px_40px_rgba(112,128,158,0.14)]">

@@ -23,7 +23,7 @@ export function StatsPage({ reviews, tasks, todayKey }: StatsPageProps) {
   const todayDone = todayTasks.filter((task) => task.status === "done").length;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#E4ECFF_0,#EEF4FB_44%,#F8FAFD_100%)] px-5 pb-32 pt-7">
+    <div className="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#E4ECFF_0,#EEF4FB_44%,#F8FAFD_100%)] px-5 pb-[calc(104px+env(safe-area-inset-bottom))] pt-7">
       <Header eyebrow="本地统计 · 今日表现" title="统计" />
 
       <div className="mt-7 grid grid-cols-2 gap-3">

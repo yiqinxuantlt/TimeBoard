@@ -11,8 +11,8 @@ export function KanbanBoard({ onOpenTask, tasks }: KanbanBoardProps) {
   const grouped = groupTasksByStatus(tasks);
 
   return (
-    <div className="-mx-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div className="flex min-w-max gap-4">
+    <div className="-mx-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-max gap-3">
         <KanbanColumn onOpenTask={onOpenTask} status="todo" tasks={grouped.todo} />
         <KanbanColumn onOpenTask={onOpenTask} status="doing" tasks={grouped.doing} />
         <KanbanColumn onOpenTask={onOpenTask} status="done" tasks={grouped.done} />
