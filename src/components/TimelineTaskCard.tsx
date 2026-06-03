@@ -23,6 +23,7 @@ const priorityLabels = {
 const statusStyles = {
   doing: "bg-[#EAF0FF] text-[#4F7CFF]",
   done: "bg-[#E9FBF3] text-[#16865B]",
+  inbox: "bg-[#F3EEFF] text-[#8B5CF6]",
   todo: "bg-[#F2F5F9] text-[#69758A]",
 };
 
@@ -31,26 +32,26 @@ export function TimelineTaskCard({ onCompleteTask, onOpenTask, task }: TimelineT
 
   return (
     <article
-      className={`rounded-[24px] border bg-white/92 p-4 text-left shadow-[0_14px_34px_rgba(112,128,158,0.14)] ${
-        task.priority === "high" ? "border-[#F7D7DF]" : "border-white"
+      className={`timeline-card rounded-[24px] border bg-[var(--tb-card)] p-4 text-left shadow-[0_14px_34px_var(--tb-card-shadow)] ${
+        task.priority === "high" ? "border-[#F7D7DF]" : "border-[var(--tb-border)]"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start justify-between gap-3">
         <button
           className="min-w-0 flex-1 text-left"
           onClick={() => onOpenTask(task.id)}
           type="button"
         >
-          <h3 className="line-clamp-2 text-[17px] font-black leading-6 text-[#111827]">
+          <h3 className="line-clamp-2 text-[17px] font-black leading-6 text-[var(--tb-text)]">
             {task.title}
           </h3>
           {task.description ? (
-            <p className="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-[#7B879C]">
+            <p className="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-[var(--tb-muted)]">
               {task.description}
             </p>
           ) : null}
         </button>
-        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ${statusStyles[task.status]}`}>
+        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-black ${statusStyles[task.status]}`}>
           {statusLabels[task.status]}
         </span>
       </div>
@@ -61,7 +62,7 @@ export function TimelineTaskCard({ onCompleteTask, onOpenTask, task }: TimelineT
         </span>
         {task.tags.map((tag) => (
           <span
-            className="rounded-full border border-[#E7ECF4] bg-white px-3 py-1 text-xs font-extrabold text-[#7B879C]"
+            className="rounded-full border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 py-1 text-xs font-extrabold text-[var(--tb-muted)]"
             key={tag}
           >
             {tag}
@@ -70,10 +71,10 @@ export function TimelineTaskCard({ onCompleteTask, onOpenTask, task }: TimelineT
       </div>
 
       {progress.total > 0 ? (
-        <div className="mt-4 flex items-center gap-2 text-xs font-extrabold text-[#7B879C]">
+        <div className="mt-4 flex items-center gap-2 text-xs font-extrabold text-[var(--tb-muted)]">
           <CheckCircle2 aria-hidden="true" size={15} />
           子任务 {progress.completed}/{progress.total}
-          <div className="h-1.5 flex-1 rounded-full bg-[#EDF2F8]">
+          <div className="h-1.5 min-w-0 flex-1 rounded-full bg-[var(--tb-line)]">
             <div
               className="h-full rounded-full bg-[#26C485]"
               style={{ width: `${progress.percent}%` }}
@@ -84,7 +85,7 @@ export function TimelineTaskCard({ onCompleteTask, onOpenTask, task }: TimelineT
 
       {task.status !== "done" ? (
         <button
-          className="mt-4 min-h-10 w-full rounded-2xl bg-[#F4F7FB] text-sm font-black text-[#4F7CFF] transition hover:bg-[#EAF0FF]"
+          className="mt-4 min-h-10 w-full rounded-2xl bg-[rgba(79,124,255,0.11)] text-sm font-black text-[#4F7CFF] transition hover:bg-[rgba(79,124,255,0.16)]"
           onClick={() => onCompleteTask(task.id)}
           type="button"
         >

@@ -1,10 +1,10 @@
-import type { Task, TaskStatus } from "../types/task";
+import type { BoardTaskStatus, Task } from "../types/task";
 import { statusLabels } from "../utils/taskStats";
 import { KanbanCard } from "./KanbanCard";
 
 interface KanbanColumnProps {
   onOpenTask: (taskId: string) => void;
-  status: TaskStatus;
+  status: BoardTaskStatus;
   tasks: Task[];
 }
 

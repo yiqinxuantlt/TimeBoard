@@ -1,28 +1,32 @@
-import type { Task, TaskStatus } from "../types/task";
+import type { BoardTaskStatus, Task, TaskStatus } from "../types/task";
 import { isSameWeek, sortByStartTime } from "./date";
 
 export interface StatusCounts {
   doing: number;
   done: number;
+  inbox: number;
   todo: number;
 }
 
 export const statusLabels: Record<TaskStatus, string> = {
   doing: "进行中",
   done: "已完成",
+  inbox: "任务池",
   todo: "待处理",
 };
 
+export const boardStatuses: BoardTaskStatus[] = ["todo", "doing", "done"];
+
 export function getTasksForDate(tasks: Task[], dateKey: string) {
-  return tasks.filter((task) => task.date === dateKey);
+  return tasks.filter((task) => task.date === dateKey && task.status !== "inbox");
 }
 
 export function getTimedTasks(tasks: Task[]) {
-  return sortByStartTime(tasks.filter((task) => task.startTime));
+  return sortByStartTime(tasks.filter((task) => task.startTime && task.status !== "inbox"));
 }
 
 export function getUntimedTasks(tasks: Task[]) {
-  return sortByStartTime(tasks.filter((task) => !task.startTime));
+  return sortByStartTime(tasks.filter((task) => !task.startTime && task.status !== "inbox"));
 }
 
 export function getStatusCounts(tasks: Task[]): StatusCounts {
@@ -31,18 +35,19 @@ export function getStatusCounts(tasks: Task[]): StatusCounts {
       counts[task.status] += 1;
       return counts;
     },
-    { doing: 0, done: 0, todo: 0 },
+    { doing: 0, done: 0, inbox: 0, todo: 0 },
   );
 }
 
 export function getCompletionRate(tasks: Task[]) {
-  if (tasks.length === 0) return 0;
-  const done = tasks.filter((task) => task.status === "done").length;
-  return Math.round((done / tasks.length) * 100);
+  const plannedTasks = tasks.filter((task) => task.status !== "inbox");
+  if (plannedTasks.length === 0) return 0;
+  const done = plannedTasks.filter((task) => task.status === "done").length;
+  return Math.round((done / plannedTasks.length) * 100);
 }
 
 export function getWeeklyTasks(tasks: Task[], referenceKey: string) {
-  return tasks.filter((task) => isSameWeek(task.date, referenceKey));
+  return tasks.filter((task) => task.status !== "inbox" && isSameWeek(task.date, referenceKey));
 }
 
 export function getWeeklyCompletedCount(tasks: Task[], referenceKey: string) {

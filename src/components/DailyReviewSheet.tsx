@@ -1,6 +1,6 @@
 import { Save, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { DailyReview } from "../types/task";
+import type { DailyReview, DailyReviewDraft } from "../types/task";
 
 interface DailyReviewSheetProps {
   completed: number;
@@ -8,7 +8,7 @@ interface DailyReviewSheetProps {
   date: string;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (review: Omit<DailyReview, "createdAt" | "id" | "updatedAt">) => void;
+  onSave: (review: DailyReviewDraft) => void;
   review: DailyReview | null;
   unfinished: number;
 }

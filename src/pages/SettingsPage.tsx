@@ -20,18 +20,18 @@ export function SettingsPage({
   settings,
 }: SettingsPageProps) {
   return (
-    <div className="min-h-[100dvh] bg-[radial-gradient(circle_at_top,#E4ECFF_0,#EEF4FB_44%,#F8FAFD_100%)] px-5 pb-[calc(104px+env(safe-area-inset-bottom))] pt-7">
+    <div className="page-content bg-[var(--tb-page-bg)]">
       <Header eyebrow="本地设置 · TimeBoard" title="我的" />
 
-      <section className="mt-7 rounded-[28px] border border-white bg-white/88 p-5 shadow-[0_18px_40px_rgba(112,128,158,0.14)]">
-        <h2 className="mb-4 flex items-center gap-2 text-xl font-black text-[#111827]">
+      <section className="mt-5 min-w-0 rounded-[28px] border border-[var(--tb-border)] bg-[var(--tb-card)] p-5 shadow-[0_18px_40px_var(--tb-card-shadow)]">
+        <h2 className="mb-4 flex items-center gap-2 text-xl font-black text-[var(--tb-text)]">
           <Palette aria-hidden="true" size={21} />
           主题设置
         </h2>
         <label className="block">
-          <span className="mb-2 block text-sm font-black text-[#7B879C]">显示主题</span>
+          <span className="mb-2 block text-sm font-black text-[var(--tb-muted)]">显示主题</span>
           <select
-            className="min-h-14 w-full rounded-[20px] border border-[#E7ECF4] bg-[#F8FAFD] px-4 text-base font-black text-[#111827]"
+            className="min-h-14 w-full rounded-[20px] border border-[var(--tb-border)] bg-[var(--tb-field)] px-4 text-base font-black text-[var(--tb-text)]"
             onChange={(event) =>
               onSettingsChange({ ...settings, theme: event.target.value as ThemeSetting })
             }
@@ -44,8 +44,8 @@ export function SettingsPage({
         </label>
       </section>
 
-      <section className="mt-5 rounded-[28px] border border-white bg-white/88 p-5 shadow-[0_18px_40px_rgba(112,128,158,0.14)]">
-        <h2 className="mb-4 text-xl font-black text-[#111827]">本地数据</h2>
+      <section className="mt-5 min-w-0 rounded-[28px] border border-[var(--tb-border)] bg-[var(--tb-card)] p-5 shadow-[0_18px_40px_var(--tb-card-shadow)]">
+        <h2 className="mb-4 text-xl font-black text-[var(--tb-text)]">本地数据</h2>
         <div className="space-y-3">
           <button
             className="flex min-h-14 w-full items-center justify-between rounded-[20px] bg-[#EEF4FF] px-4 text-left text-base font-black text-[#4F7CFF]"
@@ -56,7 +56,7 @@ export function SettingsPage({
             <Download aria-hidden="true" size={20} />
           </button>
 
-          <label className="flex min-h-14 w-full items-center justify-between rounded-[20px] bg-[#F4F7FB] px-4 text-left text-base font-black text-[#111827]">
+          <label className="flex min-h-14 w-full items-center justify-between rounded-[20px] bg-[var(--tb-card-soft)] px-4 text-left text-base font-black text-[var(--tb-text)]">
             数据导入
             <Upload aria-hidden="true" size={20} />
             <input
@@ -72,7 +72,7 @@ export function SettingsPage({
           </label>
 
           {importMessage ? (
-            <p className="rounded-2xl bg-[#F8FAFD] px-4 py-3 text-sm font-bold text-[#7B879C]">
+            <p className="rounded-2xl bg-[var(--tb-card-soft)] px-4 py-3 text-sm font-bold text-[var(--tb-muted)]">
               {importMessage}
             </p>
           ) : null}
@@ -88,13 +88,13 @@ export function SettingsPage({
         </div>
       </section>
 
-      <section className="mt-5 rounded-[28px] border border-white bg-white/88 p-5 shadow-[0_18px_40px_rgba(112,128,158,0.14)]">
-        <h2 className="mb-3 flex items-center gap-2 text-xl font-black text-[#111827]">
+      <section className="mt-5 min-w-0 rounded-[28px] border border-[var(--tb-border)] bg-[var(--tb-card)] p-5 shadow-[0_18px_40px_var(--tb-card-shadow)]">
+        <h2 className="mb-3 flex items-center gap-2 text-xl font-black text-[var(--tb-text)]">
           <Info aria-hidden="true" size={21} />
           关于应用
         </h2>
-        <p className="text-sm font-semibold leading-6 text-[#7B879C]">
-          TimeBoard 是一个个人本地任务规划工具。任务、设置和导入导出数据都保存在当前浏览器中。
+        <p className="text-sm font-semibold leading-6 text-[var(--tb-muted)]">
+          TimeBoard 是一个个人本地任务规划工具。任务、项目、模板、复盘和设置都保存在当前浏览器中。
         </p>
       </section>
     </div>

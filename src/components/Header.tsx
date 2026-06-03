@@ -9,16 +9,16 @@ interface HeaderProps {
 
 export function Header({ action, dark = false, eyebrow, title }: HeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-4">
-      <div>
-        <p className={`text-sm font-extrabold ${dark ? "text-white/58" : "text-[#7B879C]"}`}>
+    <header className="flex min-w-0 items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <p className={`text-sm font-extrabold ${dark ? "text-white/58" : "text-[var(--tb-muted)]"}`}>
           {eyebrow}
         </p>
-        <h1 className={`font-display-serif mt-1 text-[34px] font-black leading-none tracking-normal ${dark ? "text-white" : "text-[#111827]"}`}>
+        <h1 className={`font-display-serif mt-1 text-[clamp(34px,9vw,54px)] font-black leading-[0.98] tracking-normal ${dark ? "text-white" : "text-[var(--tb-text)]"}`}>
           {title}
         </h1>
       </div>
-      {action}
+      <div className="shrink-0">{action}</div>
     </header>
   );
 }

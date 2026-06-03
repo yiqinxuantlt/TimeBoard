@@ -49,7 +49,7 @@ export function InboxSection({
       className={`rounded-[24px] p-3 ${
         dark
           ? "border border-white/10 bg-white/10 text-white"
-          : "border border-white bg-white/76 text-[#111827] shadow-[0_16px_34px_rgba(112,128,158,0.12)]"
+          : "border border-[var(--tb-border)] bg-[var(--tb-card)] text-[var(--tb-text)] shadow-[0_16px_34px_var(--tb-card-shadow)]"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -63,12 +63,12 @@ export function InboxSection({
           </div>
           <div>
             <h2 className="text-base font-black">任务池 Inbox</h2>
-            <p className={`mt-0.5 line-clamp-1 text-xs font-semibold ${dark ? "text-white/55" : "text-[#7B879C]"}`}>
+            <p className={`mt-0.5 line-clamp-1 text-xs font-semibold ${dark ? "text-white/55" : "text-[var(--tb-muted)]"}`}>
               没有排进时间轴的任务先收在这里。
             </p>
           </div>
         </div>
-        <SlidersHorizontal aria-hidden="true" className={dark ? "text-white/45" : "text-[#9AA5B7]"} size={20} />
+        <SlidersHorizontal aria-hidden="true" className={dark ? "text-white/45" : "text-[var(--tb-muted)]"} size={20} />
       </div>
 
       <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -79,7 +79,7 @@ export function InboxSection({
                 ? "bg-[#4F7CFF] text-white"
                 : dark
                   ? "bg-white/10 text-white/62"
-                  : "bg-[#F2F5F9] text-[#7B879C]"
+                  : "bg-[var(--tb-card-soft)] text-[var(--tb-muted)]"
             }`}
             key={option.value}
             onClick={() => setPriority(option.value)}
@@ -90,7 +90,7 @@ export function InboxSection({
         ))}
         <select
           className={`min-h-8 shrink-0 rounded-[14px] border-0 px-2.5 text-[11px] font-black ${
-            dark ? "bg-white/10 text-white" : "bg-[#F2F5F9] text-[#7B879C]"
+            dark ? "bg-white/10 text-white" : "bg-[var(--tb-card-soft)] text-[var(--tb-muted)]"
           }`}
           onChange={(event) => setTag(event.target.value)}
           value={tag}
@@ -109,13 +109,13 @@ export function InboxSection({
           filteredTasks.slice(0, 6).map((task) => (
             <article
               className={`rounded-[18px] p-2.5 ${
-                dark ? "bg-white text-[#111827]" : "bg-white/94"
+                dark ? "bg-white text-[#111827]" : "bg-[var(--tb-card-solid)] text-[var(--tb-text)]"
               }`}
               key={task.id}
             >
               <button className="w-full text-left" onClick={() => onOpenTask(task.id)} type="button">
                 <p className="line-clamp-1 text-sm font-black">{task.title}</p>
-                <p className="mt-1 line-clamp-1 text-xs font-bold text-[#7B879C]">
+                <p className="mt-1 line-clamp-1 text-xs font-bold text-[var(--tb-muted)]">
                   {priorityLabels[task.priority]} · {task.tags.join(" / ") || "无标签"}
                 </p>
               </button>
@@ -134,7 +134,7 @@ export function InboxSection({
                 >
                   明天
                 </button>
-                <label className="flex min-h-8 items-center justify-center rounded-[14px] bg-[#F4F7FB] text-[11px] font-black text-[#7B879C]">
+                <label className="flex min-h-8 items-center justify-center rounded-[14px] bg-[var(--tb-card-soft)] text-[11px] font-black text-[var(--tb-muted)]">
                   <CalendarPlus aria-hidden="true" className="mr-1" size={14} />
                   日期
                   <input
@@ -150,7 +150,7 @@ export function InboxSection({
             </article>
           ))
         ) : (
-          <div className={`rounded-[20px] p-4 text-center text-sm font-bold ${dark ? "bg-white/8 text-white/55" : "bg-[#F8FAFD] text-[#7B879C]"}`}>
+          <div className={`rounded-[20px] p-4 text-center text-sm font-bold ${dark ? "bg-white/8 text-white/55" : "bg-[var(--tb-card-soft)] text-[var(--tb-muted)]"}`}>
             当前筛选下没有任务。
           </div>
         )}

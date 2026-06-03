@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 
-export function useLocalStorage<T>(key: string, initialValue: T) {
+export function useLocalStorage<T>(
+  key: string,
+  initialValue: T,
+  normalize?: (value: unknown) => T,
+) {
   const [value, setValue] = useState<T>(() => {
-    if (typeof window === "undefined") return initialValue;
+    const fallback = normalize ? normalize(initialValue) : initialValue;
+    if (typeof window === "undefined") return fallback;
 
     try {
       const stored = window.localStorage.getItem(key);
-      return stored ? (JSON.parse(stored) as T) : initialValue;
+      if (!stored) return fallback;
+      const parsed = JSON.parse(stored);
+      return normalize ? normalize(parsed) : (parsed as T);
     } catch {
-      return initialValue;
+      return fallback;
     }
   });
 

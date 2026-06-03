@@ -45,24 +45,24 @@ export function FocusTimer({ disabled, minutes, onCompleteTask, taskTitle }: Foc
   const percent = totalSeconds === 0 ? 0 : Math.round((1 - remaining / totalSeconds) * 100);
 
   return (
-    <section className="rounded-[32px] border border-white bg-white/88 p-6 text-center shadow-[0_22px_46px_rgba(112,128,158,0.18)]">
-      <p className="text-sm font-extrabold text-[#7B879C]">当前专注任务</p>
-      <h2 className="mt-2 text-2xl font-black leading-8 text-[#111827]">
+    <section className="rounded-[28px] border border-[var(--tb-border)] bg-[var(--tb-card)] p-5 text-center shadow-[0_22px_46px_var(--tb-card-shadow)] max-[380px]:p-4">
+      <p className="text-sm font-extrabold text-[var(--tb-muted)]">当前专注任务</p>
+      <h2 className="mt-2 line-clamp-2 text-[clamp(18px,5vw,24px)] font-black leading-7 text-[var(--tb-text)]">
         {taskTitle || "选择一个任务开始"}
       </h2>
 
-      <div className="relative mx-auto mt-7 h-56 w-56">
-        <div className="absolute inset-0 rounded-full bg-[conic-gradient(#4F7CFF_var(--progress),#E7ECF4_0)] p-3" style={{ "--progress": `${percent}%` } as React.CSSProperties}>
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-white shadow-inner">
-            <span className="font-metric-serif text-[46px] font-black leading-none text-[#111827]">{display}</span>
-            <span className="mt-2 text-sm font-extrabold text-[#7B879C]">番茄钟</span>
+      <div className="timer-ring relative mx-auto mt-5 max-[380px]:mt-4">
+        <div className="absolute inset-0 rounded-full bg-[conic-gradient(#4F7CFF_var(--progress),var(--tb-line)_0)] p-3" style={{ "--progress": `${percent}%` } as React.CSSProperties}>
+          <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[var(--tb-card-solid)] shadow-inner">
+            <span className="timer-time font-metric-serif font-black leading-none text-[var(--tb-text)]">{display}</span>
+            <span className="mt-2 text-sm font-extrabold text-[var(--tb-muted)]">番茄钟</span>
           </div>
         </div>
       </div>
 
-      <div className="mt-7 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-3">
         <button
-          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#4F7CFF] text-sm font-black text-white shadow-[0_12px_24px_rgba(79,124,255,0.3)] disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-2xl bg-[#4F7CFF] text-sm font-black text-white shadow-[0_12px_24px_rgba(79,124,255,0.3)] disabled:cursor-not-allowed disabled:opacity-45"
           disabled={disabled}
           onClick={() => setRunning((current) => !current)}
           type="button"
@@ -71,7 +71,7 @@ export function FocusTimer({ disabled, minutes, onCompleteTask, taskTitle }: Foc
           {running ? "暂停" : "开始"}
         </button>
         <button
-          className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#EEF4FB] text-sm font-black text-[#4F7CFF] disabled:cursor-not-allowed disabled:opacity-45"
+          className="flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-2xl bg-[rgba(79,124,255,0.11)] text-sm font-black text-[#4F7CFF] disabled:cursor-not-allowed disabled:opacity-45"
           disabled={disabled}
           onClick={() => {
             setRemaining(totalSeconds);
@@ -85,7 +85,7 @@ export function FocusTimer({ disabled, minutes, onCompleteTask, taskTitle }: Foc
       </div>
 
       <button
-        className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#26C485,#4F7CFF)] text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45"
+        className="mt-3 flex min-h-14 w-full min-w-0 items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#26C485,#4F7CFF)] text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-45"
         disabled={disabled}
         onClick={onCompleteTask}
         type="button"

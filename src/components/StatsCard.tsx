@@ -9,15 +9,15 @@ interface StatsCardProps {
 
 export function StatsCard({ accent = "#4F7CFF", icon: Icon, label, value }: StatsCardProps) {
   return (
-    <article className="rounded-[24px] border border-white bg-white/88 p-4 shadow-[0_14px_34px_rgba(112,128,158,0.14)]">
+    <article className="stat-card rounded-[24px] border border-[var(--tb-border)] bg-[var(--tb-card)] p-[clamp(14px,4.5vw,22px)] shadow-[0_14px_34px_var(--tb-card-shadow)]">
       <div
-        className="flex h-11 w-11 items-center justify-center rounded-2xl"
+        className="flex h-10 w-10 items-center justify-center rounded-2xl"
         style={{ backgroundColor: `${accent}18`, color: accent }}
       >
         <Icon aria-hidden="true" size={20} strokeWidth={2.3} />
       </div>
-      <p className="mt-4 text-sm font-extrabold text-[#7B879C]">{label}</p>
-      <p className="font-metric-serif mt-1 text-3xl font-black text-[#111827]">{value}</p>
+      <p className="mt-3 line-clamp-1 text-sm font-extrabold text-[var(--tb-muted)]">{label}</p>
+      <p className="font-metric-serif mt-1 text-[clamp(28px,8.5vw,42px)] font-black leading-none text-[var(--tb-text)]">{value}</p>
     </article>
   );
 }

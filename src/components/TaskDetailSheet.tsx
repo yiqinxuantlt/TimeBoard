@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, CopyPlus, Edit3, PlayCircle, Trash2, X } from "lucide-react";
-import type { Task, TaskStatus } from "../types/task";
+import type { BoardTaskStatus, Task, TaskStatus } from "../types/task";
 import { formatTaskTime } from "../utils/date";
 import { getSubtaskProgress, statusLabels } from "../utils/taskStats";
 
@@ -15,10 +15,11 @@ interface TaskDetailSheetProps {
   task: Task | null;
 }
 
-const statuses: TaskStatus[] = ["todo", "doing", "done"];
-const statusClasses = {
+const statuses: BoardTaskStatus[] = ["todo", "doing", "done"];
+const statusClasses: Record<TaskStatus, string> = {
   doing: "bg-[#EAF0FF] text-[#4F7CFF]",
   done: "bg-[#EAFBF4] text-[#16865B]",
+  inbox: "bg-[#F3EEFF] text-[#8B5CF6]",
   todo: "bg-[#F2F5F9] text-[#69758A]",
 };
 
@@ -87,7 +88,7 @@ export function TaskDetailSheet({
         <div className="mt-4 grid grid-cols-2 gap-3">
           <InfoTile label="安排时间" value={formatTaskTime(task)} />
           <InfoTile label="当前状态" value={statusLabels[task.status]} />
-          <InfoTile label="所属日期" value={task.date} />
+          <InfoTile label="所属日期" value={task.date || "任务池"} />
           <InfoTile label="优先级" value={priorityLabels[task.priority]} />
         </div>
 

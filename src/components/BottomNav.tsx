@@ -18,9 +18,9 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
   return (
     <nav
       aria-label="底部导航"
-      className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1/2 z-40 w-[calc(100%-28px)] max-w-[386px] -translate-x-1/2 rounded-[26px] border border-white/75 bg-white/86 px-1.5 py-1.5 shadow-[0_14px_34px_rgba(17,24,39,0.13)] backdrop-blur-2xl"
+      className="bottom-nav"
     >
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid h-full grid-cols-5 gap-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.tab;
@@ -28,8 +28,8 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
           return (
             <button
               aria-current={isActive ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-bold transition active:scale-[0.98] ${
-                isActive ? "text-[#4F7CFF]" : "text-[#96A0B2]"
+              className={`bottom-nav-item flex min-h-0 flex-col items-center justify-center gap-0.5 rounded-[20px] font-bold transition active:scale-[0.98] ${
+                isActive ? "text-[#4F7CFF]" : "text-[var(--tb-muted)]"
               }`}
               key={item.tab}
               onClick={() => onChange(item.tab)}
@@ -37,7 +37,7 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
             >
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-[16px] transition ${
-                  isActive ? "bg-[#EEF4FF] shadow-sm" : "bg-transparent"
+                  isActive ? "bg-[rgba(79,124,255,0.13)] shadow-sm" : "bg-transparent"
                 }`}
               >
                 <Icon aria-hidden="true" size={18} strokeWidth={2.2} />

@@ -26,11 +26,12 @@ export function BoardPage({
   tomorrowKey,
 }: BoardPageProps) {
   const [filter, setFilter] = useState<"all" | "today">("all");
-  const visibleTasks = filter === "today" ? getTasksForDate(tasks, todayKey) : tasks;
-  const weeklyRate = getWeeklyCompletionRate(tasks, todayKey);
+  const boardTasks = tasks.filter((task) => task.status !== "inbox");
+  const visibleTasks = filter === "today" ? getTasksForDate(boardTasks, todayKey) : boardTasks;
+  const weeklyRate = getWeeklyCompletionRate(boardTasks, todayKey);
 
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden bg-[linear-gradient(160deg,#0F172A_0%,#161F36_50%,#342A62_130%)] px-4 pb-[calc(104px+env(safe-area-inset-bottom))] pt-5 text-white">
+    <div className="page-content bg-[linear-gradient(160deg,#0F172A_0%,#161F36_50%,#342A62_130%)] text-white">
       <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-[#8B5CF6]/20 blur-3xl" />
       <div className="relative z-10">
         <Header
@@ -49,12 +50,12 @@ export function BoardPage({
           title="任务看板"
         />
 
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
-          <MetricCard label="总任务" value={String(tasks.length)} />
+        <div className="mt-5 grid min-w-0 grid-cols-2 gap-2.5">
+          <MetricCard label="看板任务" value={String(boardTasks.length)} />
           <MetricCard label="本周完成率" value={`${weeklyRate}%`} />
         </div>
 
-        <div className="mt-4 rounded-[22px] bg-white/10 p-1">
+        <div className="mt-4 min-w-0 rounded-[22px] bg-white/10 p-1">
           <div className="grid grid-cols-2 gap-1">
             {[
               { label: "今天", value: "today" },

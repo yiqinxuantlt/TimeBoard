@@ -9,13 +9,13 @@ export function getTomorrowKey(todayKey: string) {
 
 export function getOverdueTasks(tasks: Task[], todayKey: string) {
   return tasks
-    .filter((task) => task.date && task.date < todayKey && task.status !== "done")
+    .filter((task) => task.date && task.date < todayKey && task.status !== "done" && task.status !== "inbox")
     .sort((first, second) => first.date.localeCompare(second.date));
 }
 
 export function getInboxTasks(tasks: Task[]) {
   return tasks
-    .filter((task) => task.status !== "done" && (!task.date || !task.startTime))
+    .filter((task) => task.status === "inbox" || (task.status !== "done" && !task.date))
     .sort((first, second) => {
       const priorityDiff = priorityRank(second.priority) - priorityRank(first.priority);
       if (priorityDiff !== 0) return priorityDiff;
