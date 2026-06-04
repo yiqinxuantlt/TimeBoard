@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { BottomNav } from "./components/BottomNav";
 import { DailyReviewSheet } from "./components/DailyReviewSheet";
+import { DesktopInspector } from "./components/DesktopInspector";
+import { DesktopSidebar } from "./components/DesktopSidebar";
+import { DesktopWorkspace } from "./components/DesktopWorkspace";
 import { TaskBottomSheet } from "./components/TaskBottomSheet";
 import { TaskDetailSheet } from "./components/TaskDetailSheet";
 import { createSampleTasks } from "./data/sampleTasks";
@@ -83,6 +86,7 @@ export default function App() {
   const [reviewDate, setReviewDate] = useState<string | null>(null);
   const [importMessage, setImportMessage] = useState("");
   const [systemPrefersDark, setSystemPrefersDark] = useState(false);
+  const [isDesktopInspectorOpen, setDesktopInspectorOpen] = useState(true);
 
   const selectedTask = useMemo(
     () => tasks.find((task) => task.id === selectedTaskId) || null,
@@ -94,6 +98,8 @@ export default function App() {
   );
   const overdueTasks = useMemo(() => getOverdueTasks(tasks, todayKey), [tasks, todayKey]);
   const inboxTasks = useMemo(() => getInboxTasks(tasks), [tasks]);
+  const selectedDayTasks = useMemo(() => getTasksForDate(tasks, selectedDate), [selectedDate, tasks]);
+  const selectedDayCounts = useMemo(() => getStatusCounts(selectedDayTasks), [selectedDayTasks]);
   const reviewTasks = getTasksForDate(tasks, reviewDate || todayKey);
   const reviewCounts = getStatusCounts(reviewTasks);
   const currentReview = getReviewForDate(dailyReviews, reviewDate || todayKey);
@@ -376,48 +382,104 @@ export default function App() {
   }
 
   return (
-    <div className={`theme-${resolvedTheme} min-h-[100dvh] w-full overflow-x-hidden bg-[var(--tb-shell-bg)] text-[var(--tb-text)] transition-colors duration-300`}>
-      <div className="app-shell bg-[var(--tb-phone-bg)] shadow-[0_0_70px_var(--tb-phone-shadow)] transition-colors duration-300">
-        {renderActivePage()}
-
+    <div
+      className={`theme-${resolvedTheme} min-h-[100dvh] w-full overflow-x-hidden bg-[var(--tb-shell-bg)] text-[var(--tb-text)] transition-colors duration-300`}
+    >
+      <div
+        className={`app-shell bg-[var(--tb-phone-bg)] shadow-[0_0_70px_var(--tb-phone-shadow)] transition-colors duration-300 ${
+          isDesktopInspectorOpen ? "" : "is-inspector-collapsed"
+        }`}
+      >
+        <DesktopSidebar
+          activeTab={activeTab}
+          displayName={settings.nickname || "田露涛"}
+          inboxCount={inboxTasks.length}
+          isInspectorOpen={isDesktopInspectorOpen}
+          onAddTask={() => openCreateTask(selectedDate)}
+          onChangeTab={setActiveTab}
+          onToggleInspector={() => setDesktopInspectorOpen((current) => !current)}
+          projects={projects}
+          todayCount={selectedDayTasks.length}
+        />
+        <main className="app-main">
+          <div className="mobile-workspace">{renderActivePage()}</div>
+          <DesktopWorkspace
+            activeTab={activeTab}
+            focusMinutes={settings.focusMinutes}
+            focusTaskId={focusTaskId}
+            importMessage={importMessage}
+            inboxTasks={inboxTasks}
+            onAddTask={openCreateTask}
+            onClearData={clearData}
+            onCompleteTask={completeTask}
+            onExportData={exportData}
+            onImportData={importData}
+            onOpenReview={setReviewDate}
+            onOpenTask={setSelectedTaskId}
+            onScheduleTask={scheduleTask}
+            onSelectDate={setSelectedDate}
+            onSelectFocusTask={setFocusTaskId}
+            onSettingsChange={setSettings}
+            overdueTasks={overdueTasks}
+            reviews={dailyReviews}
+            selectedDate={selectedDate}
+            settings={settings}
+            tasks={tasks}
+            todayKey={todayKey}
+            tomorrowKey={tomorrowKey}
+          />
+        </main>
+        {isDesktopInspectorOpen ? (
+          <DesktopInspector
+            activeTab={activeTab}
+            completedCount={selectedDayCounts.done}
+            inboxCount={inboxTasks.length}
+            onChangeTab={setActiveTab}
+            onClose={() => setDesktopInspectorOpen(false)}
+            selectedDate={selectedDate}
+            todayCount={selectedDayTasks.length}
+            totalCount={tasks.length}
+          />
+        ) : null}
         <BottomNav activeTab={activeTab} onChange={setActiveTab} />
-        <TaskDetailSheet
-          onClose={() => setSelectedTaskId(null)}
-          onComplete={completeTask}
-          onDelete={deleteTask}
-          onEdit={openEditTask}
-          onFocus={(taskId) => {
-            setFocusTaskId(taskId);
-            setSelectedTaskId(null);
-            setActiveTab("focus");
-          }}
-          onSaveAsTemplate={saveTaskAsTemplate}
-          onStatusChange={changeTaskStatus}
-          onToggleSubtask={toggleSubtask}
-          task={selectedTask}
-        />
-        <TaskBottomSheet
-          defaultDate={sheetDefaultDate}
-          isOpen={isTaskSheetOpen}
-          onClose={() => {
-            setTaskSheetOpen(false);
-            setEditingTaskId(null);
-          }}
-          onSubmit={submitTask}
-          task={editingTask}
-          templates={taskTemplates}
-        />
-        <DailyReviewSheet
-          completed={reviewCounts.done}
-          completionRate={getCompletionRate(reviewTasks)}
-          date={reviewDate || todayKey}
-          isOpen={Boolean(reviewDate)}
-          onClose={() => setReviewDate(null)}
-          onSave={saveDailyReview}
-          review={currentReview}
-          unfinished={reviewTasks.length - reviewCounts.done}
-        />
       </div>
+
+      <TaskDetailSheet
+        onClose={() => setSelectedTaskId(null)}
+        onComplete={completeTask}
+        onDelete={deleteTask}
+        onEdit={openEditTask}
+        onFocus={(taskId) => {
+          setFocusTaskId(taskId);
+          setSelectedTaskId(null);
+          setActiveTab("focus");
+        }}
+        onSaveAsTemplate={saveTaskAsTemplate}
+        onStatusChange={changeTaskStatus}
+        onToggleSubtask={toggleSubtask}
+        task={selectedTask}
+      />
+      <TaskBottomSheet
+        defaultDate={sheetDefaultDate}
+        isOpen={isTaskSheetOpen}
+        onClose={() => {
+          setTaskSheetOpen(false);
+          setEditingTaskId(null);
+        }}
+        onSubmit={submitTask}
+        task={editingTask}
+        templates={taskTemplates}
+      />
+      <DailyReviewSheet
+        completed={reviewCounts.done}
+        completionRate={getCompletionRate(reviewTasks)}
+        date={reviewDate || todayKey}
+        isOpen={Boolean(reviewDate)}
+        onClose={() => setReviewDate(null)}
+        onSave={saveDailyReview}
+        review={currentReview}
+        unfinished={reviewTasks.length - reviewCounts.done}
+      />
     </div>
   );
 }
