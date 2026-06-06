@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { AiPlanningSheet } from "./components/AiPlanningSheet";
+import { AiSubtaskSheet } from "./components/AiSubtaskSheet";
 import { BottomNav } from "./components/BottomNav";
 import { DailyReviewSheet } from "./components/DailyReviewSheet";
 import { DesktopInspector } from "./components/DesktopInspector";
@@ -14,16 +16,22 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { StatsPage } from "./pages/StatsPage";
 import { TodayPage } from "./pages/TodayPage";
 import type {
+  AiPlanSuggestion,
+  AiSettings,
+  AiSubtaskSuggestion,
   AppTab,
+  AiNewTaskSuggestion,
   DailyReview,
   DailyReviewDraft,
   Project,
+  Subtask,
   Task,
   TaskDraft,
   TaskStatus,
   TaskTemplate,
   TimeBoardSettings,
 } from "./types/task";
+import { generateAiPlan, generateAiSubtasks, isAiConfigured, testAiConnection } from "./utils/aiPlanner";
 import { getTodayKey } from "./utils/date";
 import { getInboxTasks, getOverdueTasks, getTomorrowKey } from "./utils/reschedule";
 import { getReviewForDate } from "./utils/reviewStats";
@@ -44,6 +52,9 @@ import {
   SETTINGS_STORAGE_KEY,
   TASKS_STORAGE_KEY,
   TEMPLATES_STORAGE_KEY,
+  AI_SETTINGS_STORAGE_KEY,
+  defaultAiSettings,
+  normalizeAiSettings,
 } from "./utils/storage";
 import { getCompletionRate, getStatusCounts, getTasksForDate } from "./utils/taskStats";
 import { taskToTemplate } from "./utils/templates";
@@ -76,6 +87,11 @@ export default function App() {
     defaultProjects,
     normalizeProjects,
   );
+  const [aiSettings, setAiSettings] = useLocalStorage<AiSettings>(
+    AI_SETTINGS_STORAGE_KEY,
+    defaultAiSettings,
+    normalizeAiSettings,
+  );
   const [activeTab, setActiveTab] = useState<AppTab>("today");
   const [selectedDate, setSelectedDate] = useState(todayKey);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -85,6 +101,16 @@ export default function App() {
   const [isTaskSheetOpen, setTaskSheetOpen] = useState(false);
   const [reviewDate, setReviewDate] = useState<string | null>(null);
   const [importMessage, setImportMessage] = useState("");
+  const [aiTestMessage, setAiTestMessage] = useState("");
+  const [aiTesting, setAiTesting] = useState(false);
+  const [isAiPlanSheetOpen, setAiPlanSheetOpen] = useState(false);
+  const [aiPlan, setAiPlan] = useState<AiPlanSuggestion | null>(null);
+  const [aiPlanError, setAiPlanError] = useState("");
+  const [aiPlanLoading, setAiPlanLoading] = useState(false);
+  const [aiSubtaskTaskId, setAiSubtaskTaskId] = useState<string | null>(null);
+  const [aiSubtaskSuggestion, setAiSubtaskSuggestion] = useState<AiSubtaskSuggestion | null>(null);
+  const [aiSubtaskError, setAiSubtaskError] = useState("");
+  const [aiSubtaskLoading, setAiSubtaskLoading] = useState(false);
   const [systemPrefersDark, setSystemPrefersDark] = useState(false);
   const [isDesktopInspectorOpen, setDesktopInspectorOpen] = useState(true);
 
@@ -95,6 +121,10 @@ export default function App() {
   const editingTask = useMemo(
     () => tasks.find((task) => task.id === editingTaskId) || null,
     [editingTaskId, tasks],
+  );
+  const aiSubtaskTask = useMemo(
+    () => tasks.find((task) => task.id === aiSubtaskTaskId) || null,
+    [aiSubtaskTaskId, tasks],
   );
   const overdueTasks = useMemo(() => getOverdueTasks(tasks, todayKey), [tasks, todayKey]);
   const inboxTasks = useMemo(() => getInboxTasks(tasks), [tasks]);
@@ -230,6 +260,123 @@ export default function App() {
     );
   }
 
+  async function testAiSettings() {
+    setAiTesting(true);
+    setAiTestMessage("");
+
+    try {
+      await testAiConnection(aiSettings);
+      setAiTestMessage("AI 连接成功，可以开始使用智能规划。");
+    } catch (error) {
+      setAiTestMessage(getErrorMessage(error));
+    } finally {
+      setAiTesting(false);
+    }
+  }
+
+  function openAiPlanSheet() {
+    setAiPlanError("");
+    setAiPlanSheetOpen(true);
+  }
+
+  async function requestAiPlan() {
+    setAiPlanLoading(true);
+    setAiPlanError("");
+
+    try {
+      const plan = await generateAiPlan(aiSettings, {
+        inboxTasks,
+        overdueTasks,
+        selectedDate,
+        tasks: selectedDayTasks,
+        todayKey,
+        tomorrowKey,
+      });
+      setAiPlan(plan);
+    } catch (error) {
+      setAiPlanError(getErrorMessage(error));
+    } finally {
+      setAiPlanLoading(false);
+    }
+  }
+
+  function applyAiPlan() {
+    if (!aiPlan) return;
+
+    const now = new Date().toISOString();
+    const updates = new Map(aiPlan.updates.map((update) => [update.taskId, update]));
+
+    setTasks((current) => {
+      const updatedTasks = current.map((task) => {
+        const update = updates.get(task.id);
+        if (!update) return task;
+
+        const nextDate = update.date !== undefined ? update.date : task.date;
+        const nextStatus = resolveDraftStatus(update.status || task.status, nextDate);
+        const mergedSubtasks = mergeSubtaskTitles(task.subtasks, update.subtaskTitles || []);
+
+        return {
+          ...task,
+          date: nextStatus === "inbox" ? "" : nextDate,
+          endTime: nextStatus === "inbox" ? "" : update.endTime !== undefined ? update.endTime : task.endTime,
+          priority: update.priority || task.priority,
+          startTime: nextStatus === "inbox" ? "" : update.startTime !== undefined ? update.startTime : task.startTime,
+          status: nextStatus,
+          subtasks: mergedSubtasks,
+          updatedAt: now,
+        };
+      });
+
+      const newTasks = aiPlan.newTasks.map((suggestion) => createTaskFromAiSuggestion(suggestion, now));
+      return [...newTasks, ...updatedTasks];
+    });
+
+    setImportMessage("AI 规划建议已应用到本地任务。");
+    setAiPlanSheetOpen(false);
+  }
+
+  function openAiSubtaskSheet(taskId: string) {
+    setAiSubtaskTaskId(taskId);
+    setAiSubtaskSuggestion(null);
+    setAiSubtaskError("");
+  }
+
+  async function requestAiSubtasks() {
+    if (!aiSubtaskTask) return;
+
+    setAiSubtaskLoading(true);
+    setAiSubtaskError("");
+
+    try {
+      const suggestion = await generateAiSubtasks(aiSettings, aiSubtaskTask);
+      setAiSubtaskSuggestion(suggestion);
+    } catch (error) {
+      setAiSubtaskError(getErrorMessage(error));
+    } finally {
+      setAiSubtaskLoading(false);
+    }
+  }
+
+  function applyAiSubtasks() {
+    if (!aiSubtaskTaskId || !aiSubtaskSuggestion) return;
+
+    const now = new Date().toISOString();
+    setTasks((current) =>
+      current.map((task) =>
+        task.id === aiSubtaskTaskId
+          ? {
+              ...task,
+              subtasks: mergeSubtaskTitles(task.subtasks, aiSubtaskSuggestion.subtaskTitles),
+              updatedAt: now,
+            }
+          : task,
+      ),
+    );
+    setAiSubtaskTaskId(null);
+    setAiSubtaskSuggestion(null);
+    setImportMessage("AI 子任务建议已添加到当前任务。");
+  }
+
   function saveDailyReview(reviewDraft: DailyReviewDraft) {
     const now = new Date().toISOString();
     const completedDraft = completeDailyReviewDraft(reviewDraft, tasks);
@@ -309,6 +456,7 @@ export default function App() {
     if (!window.confirm("确认清空全部 TimeBoard 本地数据吗？此操作无法撤销。")) return;
     setTasks([]);
     setSettings(defaultSettings);
+    setAiSettings(defaultAiSettings);
     setDailyReviews([]);
     setTaskTemplates(defaultTaskTemplates);
     setProjects(defaultProjects);
@@ -316,6 +464,14 @@ export default function App() {
     setEditingTaskId(null);
     setFocusTaskId(null);
     setReviewDate(null);
+    setAiPlan(null);
+    setAiPlanError("");
+    setAiPlanLoading(false);
+    setAiSubtaskTaskId(null);
+    setAiSubtaskError("");
+    setAiSubtaskLoading(false);
+    setAiSubtaskSuggestion(null);
+    setAiTestMessage("");
     setImportMessage("全部本地数据已清空。");
   }
 
@@ -353,11 +509,16 @@ export default function App() {
     if (activeTab === "settings") {
       return (
         <SettingsPage
+          aiSettings={aiSettings}
+          aiTestMessage={aiTestMessage}
+          aiTesting={aiTesting}
           importMessage={importMessage}
+          onAiSettingsChange={setAiSettings}
           onClearData={clearData}
           onExportData={exportData}
           onImportData={importData}
           onSettingsChange={setSettings}
+          onTestAiConnection={testAiSettings}
           settings={settings}
         />
       );
@@ -369,6 +530,7 @@ export default function App() {
         onAddTask={openCreateTask}
         onCompleteTask={completeTask}
         onMoveTaskToInbox={moveTaskToInbox}
+        onOpenAiPlan={openAiPlanSheet}
         onOpenReview={setReviewDate}
         onOpenTask={setSelectedTaskId}
         onScheduleTask={scheduleTask}
@@ -405,11 +567,15 @@ export default function App() {
           <div className="mobile-workspace">{renderActivePage()}</div>
           <DesktopWorkspace
             activeTab={activeTab}
+            aiSettings={aiSettings}
+            aiTestMessage={aiTestMessage}
+            aiTesting={aiTesting}
             focusMinutes={settings.focusMinutes}
             focusTaskId={focusTaskId}
             importMessage={importMessage}
             inboxTasks={inboxTasks}
             onAddTask={openCreateTask}
+            onAiSettingsChange={setAiSettings}
             onClearData={clearData}
             onCompleteTask={completeTask}
             onExportData={exportData}
@@ -420,6 +586,7 @@ export default function App() {
             onSelectDate={setSelectedDate}
             onSelectFocusTask={setFocusTaskId}
             onSettingsChange={setSettings}
+            onTestAiConnection={testAiSettings}
             overdueTasks={overdueTasks}
             reviews={dailyReviews}
             selectedDate={selectedDate}
@@ -445,6 +612,7 @@ export default function App() {
       </div>
 
       <TaskDetailSheet
+        onAiBreakdown={openAiSubtaskSheet}
         onClose={() => setSelectedTaskId(null)}
         onComplete={completeTask}
         onDelete={deleteTask}
@@ -480,6 +648,29 @@ export default function App() {
         review={currentReview}
         unfinished={reviewTasks.length - reviewCounts.done}
       />
+      <AiPlanningSheet
+        error={aiPlanError}
+        isConfigured={isAiConfigured(aiSettings)}
+        isLoading={aiPlanLoading}
+        isOpen={isAiPlanSheetOpen}
+        onApply={applyAiPlan}
+        onClose={() => setAiPlanSheetOpen(false)}
+        onGenerate={requestAiPlan}
+        plan={aiPlan}
+        selectedDate={selectedDate}
+        tasks={[...selectedDayTasks, ...inboxTasks, ...overdueTasks]}
+      />
+      <AiSubtaskSheet
+        error={aiSubtaskError}
+        isConfigured={isAiConfigured(aiSettings)}
+        isLoading={aiSubtaskLoading}
+        isOpen={Boolean(aiSubtaskTaskId)}
+        onApply={applyAiSubtasks}
+        onClose={() => setAiSubtaskTaskId(null)}
+        onGenerate={requestAiSubtasks}
+        suggestion={aiSubtaskSuggestion}
+        task={aiSubtaskTask}
+      />
     </div>
   );
 }
@@ -507,4 +698,50 @@ function resolveDraftStatus(status: TaskStatus, date: string): TaskStatus {
   if (!date && status !== "done") return "inbox";
   if (date && status === "inbox") return "todo";
   return status;
+}
+
+function createTaskFromAiSuggestion(suggestion: AiNewTaskSuggestion, timestamp: string): Task {
+  const date = suggestion.date || "";
+  const status = resolveDraftStatus(suggestion.status || (date ? "todo" : "inbox"), date);
+
+  return {
+    createdAt: timestamp,
+    date: status === "inbox" ? "" : date,
+    description: suggestion.description || "",
+    endTime: status === "inbox" ? "" : suggestion.endTime || "",
+    focusMinutes: 0,
+    id: createId(),
+    priority: suggestion.priority || "medium",
+    startTime: status === "inbox" ? "" : suggestion.startTime || "",
+    status,
+    subtasks: (suggestion.subtaskTitles || []).map((title) => ({
+      done: false,
+      id: createId(),
+      title,
+    })),
+    tags: suggestion.tags || [],
+    title: suggestion.title,
+    updatedAt: timestamp,
+  };
+}
+
+function mergeSubtaskTitles(existing: Subtask[], titles: string[]) {
+  const seen = new Set(existing.map((subtask) => subtask.title.trim().toLowerCase()));
+  const appended = titles
+    .map((title) => title.trim())
+    .filter((title) => title && !seen.has(title.toLowerCase()))
+    .map((title) => {
+      seen.add(title.toLowerCase());
+      return {
+        done: false,
+        id: createId(),
+        title,
+      };
+    });
+
+  return [...existing, ...appended];
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "AI 请求失败，请稍后重试。";
 }

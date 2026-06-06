@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bot,
   CalendarDays,
   CheckCircle2,
   ChevronRight,
@@ -9,16 +10,18 @@ import {
   Flame,
   Gauge,
   Inbox,
+  KeyRound,
   LayoutGrid,
   Moon,
   Plus,
   Search,
   Settings,
+  Sparkles,
   Timer,
   type LucideIcon,
 } from "lucide-react";
 import { useMemo, useState, type ChangeEvent } from "react";
-import type { AppTab, DailyReview, Task, TimeBoardSettings } from "../types/task";
+import type { AiSettings, AppTab, DailyReview, Task, TimeBoardSettings } from "../types/task";
 import {
   formatChineseDate,
   formatMonthDay,
@@ -41,11 +44,15 @@ import {
 
 interface DesktopWorkspaceProps {
   activeTab: AppTab;
+  aiSettings: AiSettings;
+  aiTestMessage: string;
+  aiTesting: boolean;
   focusMinutes: number;
   focusTaskId: string | null;
   importMessage: string;
   inboxTasks: Task[];
   onAddTask: (date: string) => void;
+  onAiSettingsChange: (settings: AiSettings) => void;
   onClearData: () => void;
   onCompleteTask: (taskId: string) => void;
   onExportData: () => void;
@@ -56,6 +63,7 @@ interface DesktopWorkspaceProps {
   onSelectDate: (date: string) => void;
   onSelectFocusTask: (taskId: string) => void;
   onSettingsChange: (settings: TimeBoardSettings) => void;
+  onTestAiConnection: () => void;
   overdueTasks: Task[];
   reviews: DailyReview[];
   selectedDate: string;
@@ -81,11 +89,15 @@ const priorityLabels = {
 
 export function DesktopWorkspace({
   activeTab,
+  aiSettings,
+  aiTestMessage,
+  aiTesting,
   focusMinutes,
   focusTaskId,
   importMessage,
   inboxTasks,
   onAddTask,
+  onAiSettingsChange,
   onClearData,
   onCompleteTask,
   onExportData,
@@ -96,6 +108,7 @@ export function DesktopWorkspace({
   onSelectDate,
   onSelectFocusTask,
   onSettingsChange,
+  onTestAiConnection,
   overdueTasks,
   reviews,
   selectedDate,
@@ -183,11 +196,16 @@ export function DesktopWorkspace({
 
       {activeTab === "settings" ? (
         <DesktopSettingsView
+          aiSettings={aiSettings}
+          aiTestMessage={aiTestMessage}
+          aiTesting={aiTesting}
           importMessage={importMessage}
+          onAiSettingsChange={onAiSettingsChange}
           onClearData={onClearData}
           onExportData={onExportData}
           onImportData={onImportData}
           onSettingsChange={onSettingsChange}
+          onTestAiConnection={onTestAiConnection}
           settings={settings}
         />
       ) : null}
@@ -539,15 +557,30 @@ function DesktopStatsView({ reviews, tasks, todayKey }: Pick<DesktopWorkspacePro
 }
 
 function DesktopSettingsView({
+  aiSettings,
+  aiTestMessage,
+  aiTesting,
   importMessage,
+  onAiSettingsChange,
   onClearData,
   onExportData,
   onImportData,
   onSettingsChange,
+  onTestAiConnection,
   settings,
 }: Pick<
   DesktopWorkspaceProps,
-  "importMessage" | "onClearData" | "onExportData" | "onImportData" | "onSettingsChange" | "settings"
+  | "aiSettings"
+  | "aiTestMessage"
+  | "aiTesting"
+  | "importMessage"
+  | "onAiSettingsChange"
+  | "onClearData"
+  | "onExportData"
+  | "onImportData"
+  | "onSettingsChange"
+  | "onTestAiConnection"
+  | "settings"
 >) {
   function handleImport(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -590,6 +623,54 @@ function DesktopSettingsView({
             value={settings.focusMinutes}
           />
         </div>
+      </section>
+
+      <section className="desktop-panel">
+        <div className="desktop-panel-header">
+          <div>
+            <p>AI</p>
+            <h2>智能规划</h2>
+          </div>
+          <button onClick={() => onAiSettingsChange({ ...aiSettings, enabled: !aiSettings.enabled })} type="button">
+            <Bot aria-hidden="true" size={18} />
+            {aiSettings.enabled ? "已开启" : "未开启"}
+          </button>
+        </div>
+        <div className="desktop-setting-row">
+          <span>API 地址</span>
+          <input
+            onChange={(event) => onAiSettingsChange({ ...aiSettings, baseUrl: event.target.value })}
+            type="text"
+            value={aiSettings.baseUrl}
+          />
+        </div>
+        <div className="desktop-setting-row">
+          <span>模型</span>
+          <input
+            onChange={(event) => onAiSettingsChange({ ...aiSettings, model: event.target.value })}
+            type="text"
+            value={aiSettings.model}
+          />
+        </div>
+        <div className="desktop-setting-row">
+          <span>API Key</span>
+          <input
+            onChange={(event) => onAiSettingsChange({ ...aiSettings, apiKey: event.target.value })}
+            type="password"
+            value={aiSettings.apiKey}
+          />
+        </div>
+        <div className="desktop-data-actions">
+          <button disabled={aiTesting} onClick={onTestAiConnection} type="button">
+            <Sparkles aria-hidden="true" size={18} />
+            {aiTesting ? "测试中" : "测试连接"}
+          </button>
+          <button type="button">
+            <KeyRound aria-hidden="true" size={18} />
+            本地保存
+          </button>
+        </div>
+        {aiTestMessage ? <p className="desktop-import-message">{aiTestMessage}</p> : null}
       </section>
 
       <section className="desktop-panel">

@@ -16,11 +16,8 @@ const navItems = [
 
 export function BottomNav({ activeTab, onChange }: BottomNavProps) {
   return (
-    <nav
-      aria-label="底部导航"
-      className="bottom-nav"
-    >
-      <div className="grid h-full grid-cols-5 gap-1">
+    <nav aria-label="底部导航" className="bottom-nav">
+      <div className="grid h-full grid-cols-5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.tab;
@@ -28,21 +25,17 @@ export function BottomNav({ activeTab, onChange }: BottomNavProps) {
           return (
             <button
               aria-current={isActive ? "page" : undefined}
-              className={`bottom-nav-item flex min-h-0 flex-col items-center justify-center gap-0.5 rounded-[20px] font-bold transition active:scale-[0.98] ${
-                isActive ? "text-[#4F7CFF]" : "text-[var(--tb-muted)]"
+              className={`flex min-h-0 flex-col items-center justify-center gap-0 font-medium transition active:scale-[0.98] border-t-2 ${
+                isActive
+                  ? "text-[var(--tb-primary)] border-t-[var(--tb-primary)]"
+                  : "text-[var(--tb-muted)] border-t-transparent"
               }`}
               key={item.tab}
               onClick={() => onChange(item.tab)}
               type="button"
             >
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-[16px] transition ${
-                  isActive ? "bg-[rgba(79,124,255,0.13)] shadow-sm" : "bg-transparent"
-                }`}
-              >
-                <Icon aria-hidden="true" size={18} strokeWidth={2.2} />
-              </span>
-              {item.label}
+              <Icon aria-hidden="true" size={20} strokeWidth={1.8} />
+              <span className="text-[10px] font-medium">{item.label}</span>
             </button>
           );
         })}

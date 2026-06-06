@@ -23,7 +23,7 @@ export function FocusPage({
   const focusTask = tasks.find((task) => task.id === focusTaskId) || activeTasks[0] || null;
 
   return (
-    <div className="page-content bg-[var(--tb-page-bg)]">
+    <div className="page-content page-fade-enter bg-[var(--tb-page-bg)]">
       <Header eyebrow="番茄钟 · 深度推进" title="专注时间" />
 
       <div className="mt-4">
@@ -38,7 +38,7 @@ export function FocusPage({
       </div>
 
       <section className="mt-5">
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-black text-[var(--tb-text)]">
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-[var(--tb-text)]">
           <Target aria-hidden="true" size={21} />
           选择任务
         </h2>
@@ -48,21 +48,21 @@ export function FocusPage({
               <button
                 className={`min-h-14 w-full min-w-0 rounded-[20px] border p-3.5 text-left shadow-sm transition ${
                   focusTask?.id === task.id
-                    ? "border-[#4F7CFF] bg-[#EAF0FF]"
+                    ? "border-[var(--tb-primary)] bg-[var(--tb-primary-soft)]"
                     : "border-[var(--tb-border)] bg-[var(--tb-card)]"
                 }`}
                 key={task.id}
                 onClick={() => onSelectFocusTask(task.id)}
                 type="button"
               >
-                <p className="line-clamp-2 text-base font-black leading-5 text-[var(--tb-text)]">{task.title}</p>
+                <p className="line-clamp-2 text-base font-semibold leading-5 text-[var(--tb-text)]">{task.title}</p>
                 <p className="mt-1 text-sm font-semibold text-[var(--tb-muted)]">
                   {task.startTime || "未安排"} · {statusLabels[task.status]}
                 </p>
               </button>
             ))
           ) : (
-            <div className="rounded-[24px] border border-dashed border-[var(--tb-border)] bg-[var(--tb-card)] p-6 text-center text-sm font-bold leading-6 text-[var(--tb-muted)]">
+            <div className="rounded-[var(--radius-xl)] border border-dashed border-[var(--tb-border)] bg-[var(--tb-card)] p-6 text-center text-sm font-bold leading-6 text-[var(--tb-muted)]">
               所有任务都完成了，今天可以收工复盘。
             </div>
           )}

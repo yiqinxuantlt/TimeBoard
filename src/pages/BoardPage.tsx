@@ -31,14 +31,13 @@ export function BoardPage({
   const weeklyRate = getWeeklyCompletionRate(boardTasks, todayKey);
 
   return (
-    <div className="page-content bg-[linear-gradient(160deg,#0F172A_0%,#161F36_50%,#342A62_130%)] text-white">
-      <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-[#8B5CF6]/20 blur-3xl" />
+    <div className="page-content page-fade-enter bg-[#0F172A] text-white">
       <div className="relative z-10">
         <Header
           action={
             <button
               aria-label="添加任务"
-              className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/12 text-white shadow-[0_12px_26px_rgba(0,0,0,0.2)]"
+              className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/12 text-white shadow-[0_1px_3px_rgba(0,0,0,0.14)]"
               onClick={onAddTask}
               type="button"
             >
@@ -62,7 +61,7 @@ export function BoardPage({
               { label: "全部任务", value: "all" },
             ].map((item) => (
               <button
-                className={`min-h-10 rounded-[18px] text-sm font-black transition ${
+                className={`min-h-10 rounded-[18px] text-sm font-semibold transition ${
                   filter === item.value ? "bg-white text-[#111827] shadow-sm" : "text-white/58"
                 }`}
                 key={item.value}
@@ -76,8 +75,8 @@ export function BoardPage({
         </div>
 
         <div className="mt-5 flex items-center justify-between">
-          <h2 className="text-lg font-black">横向看板</h2>
-          <span className="text-xs font-extrabold text-white/48">点击卡片修改状态</span>
+          <h2 className="text-lg font-semibold">横向看板</h2>
+          <span className="text-xs font-medium text-white/48">点击卡片修改状态</span>
         </div>
 
         <div className="mt-3">
@@ -101,9 +100,9 @@ export function BoardPage({
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <article className="rounded-[22px] border border-white/10 bg-white/10 p-4 shadow-[0_14px_30px_rgba(0,0,0,0.14)] backdrop-blur">
-      <p className="text-sm font-extrabold text-white/48">{label}</p>
-      <p className="font-metric-serif mt-2 text-3xl font-black leading-none text-white">{value}</p>
+    <article className="rounded-[22px] border border-white/10 bg-white/10 p-4 shadow-[0_1px_3px_rgba(0,0,0,0.14)] backdrop-blur">
+      <p className="text-sm font-medium text-white/48">{label}</p>
+      <p className="mt-2 text-3xl font-semibold leading-none text-white">{value}</p>
     </article>
   );
 }

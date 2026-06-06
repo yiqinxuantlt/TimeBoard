@@ -34,6 +34,13 @@ export interface TimeBoardSettings {
   theme: ThemeSetting;
 }
 
+export interface AiSettings {
+  apiKey: string;
+  baseUrl: string;
+  enabled: boolean;
+  model: string;
+}
+
 export interface Project {
   archived: boolean;
   color: string;
@@ -119,4 +126,41 @@ export interface TaskDraft {
   subtasks: Subtask[];
   tags: string[];
   title: string;
+}
+
+export interface AiTaskUpdateSuggestion {
+  date?: string;
+  endTime?: string;
+  priority?: TaskPriority;
+  reason: string;
+  startTime?: string;
+  status?: TaskStatus;
+  subtaskTitles?: string[];
+  taskId: string;
+}
+
+export interface AiNewTaskSuggestion {
+  date?: string;
+  description?: string;
+  endTime?: string;
+  priority?: TaskPriority;
+  startTime?: string;
+  status?: TaskStatus;
+  subtaskTitles?: string[];
+  tags?: string[];
+  title: string;
+}
+
+export interface AiPlanSuggestion {
+  generatedAt: string;
+  newTasks: AiNewTaskSuggestion[];
+  principles: string[];
+  summary: string;
+  updates: AiTaskUpdateSuggestion[];
+}
+
+export interface AiSubtaskSuggestion {
+  generatedAt: string;
+  reason: string;
+  subtaskTitles: string[];
 }

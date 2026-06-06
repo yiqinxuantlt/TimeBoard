@@ -1,4 +1,5 @@
 import type {
+  AiSettings,
   DailyReview,
   DailyReviewDraft,
   Project,
@@ -18,6 +19,7 @@ export const SETTINGS_STORAGE_KEY = "timeboard.settings";
 export const REVIEWS_STORAGE_KEY = "timeboard.dailyReviews";
 export const TEMPLATES_STORAGE_KEY = "timeboard.taskTemplates";
 export const PROJECTS_STORAGE_KEY = "timeboard.projects";
+export const AI_SETTINGS_STORAGE_KEY = "timeboard.aiSettings";
 
 const statuses: TaskStatus[] = ["inbox", "todo", "doing", "done"];
 const priorities: TaskPriority[] = ["low", "medium", "high"];
@@ -28,6 +30,13 @@ export const defaultSettings: TimeBoardSettings = {
   accentColor: "#4F7CFF",
   focusMinutes: 25,
   theme: "light",
+};
+
+export const defaultAiSettings: AiSettings = {
+  apiKey: "",
+  baseUrl: "https://api.openai.com/v1",
+  enabled: false,
+  model: "gpt-4.1-mini",
 };
 
 export const defaultProjects: Project[] = [
@@ -227,6 +236,23 @@ export function normalizeSettings(value: unknown): TimeBoardSettings {
         ? settings.nickname.trim()
         : undefined,
     theme,
+  };
+}
+
+export function normalizeAiSettings(value: unknown): AiSettings {
+  const settings = isRecord(value) ? value : {};
+
+  return {
+    apiKey: typeof settings.apiKey === "string" ? settings.apiKey : defaultAiSettings.apiKey,
+    baseUrl:
+      typeof settings.baseUrl === "string" && settings.baseUrl.trim()
+        ? settings.baseUrl.trim()
+        : defaultAiSettings.baseUrl,
+    enabled: Boolean(settings.enabled),
+    model:
+      typeof settings.model === "string" && settings.model.trim()
+        ? settings.model.trim()
+        : defaultAiSettings.model,
   };
 }
 
