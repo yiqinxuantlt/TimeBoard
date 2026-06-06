@@ -20,12 +20,12 @@ export function KanbanCard({ onOpenTask, task }: KanbanCardProps) {
 
   return (
     <button
-      className="w-full rounded-[20px] border border-white bg-white p-2.5 text-left shadow-[0_10px_24px_rgba(6,13,30,0.14)] transition active:scale-[0.99]"
+      className="w-full rounded-[var(--radius-md)] border border-white bg-white p-2.5 text-left shadow-[0_1px_3px_var(--tb-card-shadow)] transition active:scale-[0.99]"
       onClick={() => onOpenTask(task.id)}
       type="button"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="rounded-full bg-[#EAF0FF] px-2.5 py-1 text-[11px] font-black text-[#4F7CFF]">
+        <span className="rounded-full bg-[#EAF0FF] px-2.5 py-1 text-[11px] font-semibold text-[var(--tb-primary)]">
           {task.startTime ? `今天 ${task.startTime}` : "未安排"}
         </span>
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F6F8FB]">
@@ -33,25 +33,25 @@ export function KanbanCard({ onOpenTask, task }: KanbanCardProps) {
         </span>
       </div>
 
-      <h3 className="mt-2 line-clamp-1 text-[15px] font-black leading-5 text-[#111827]">
+      <h3 className="mt-2 line-clamp-1 text-[15px] font-bold leading-5 text-[var(--tb-text)]">
         {task.title}
       </h3>
       {task.description ? (
-        <p className="mt-1 line-clamp-1 text-xs font-semibold leading-4 text-[#7B879C]">
+        <p className="mt-1 line-clamp-1 text-xs font-semibold leading-4 text-[var(--tb-muted)]">
           {task.description}
         </p>
       ) : null}
 
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span
-          className="rounded-full px-2.5 py-1 text-[11px] font-black"
+          className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
           style={{ backgroundColor: `${priority.color}18`, color: priority.color }}
         >
           {priority.label}优先级
         </span>
         {task.tags.slice(0, 2).map((tag) => (
           <span
-            className="rounded-full bg-[#F4F7FB] px-2.5 py-1 text-[11px] font-extrabold text-[#7B879C]"
+            className="rounded-full bg-[#F4F7FB] px-2.5 py-1 text-[11px] font-medium text-[var(--tb-muted)]"
             key={tag}
           >
             {tag}
@@ -59,7 +59,7 @@ export function KanbanCard({ onOpenTask, task }: KanbanCardProps) {
         ))}
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2 text-xs font-extrabold text-[#8A96AA]">
+      <div className="mt-2 flex items-center justify-between gap-2 text-xs font-medium text-[#8A96AA]">
         <span className="flex min-w-0 items-center gap-1.5">
           <CalendarDays aria-hidden="true" size={14} />
           <span className="truncate">{formatTaskTime(task)}</span>

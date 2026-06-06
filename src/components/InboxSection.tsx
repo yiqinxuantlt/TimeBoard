@@ -1,4 +1,4 @@
-import { Archive, CalendarPlus, SlidersHorizontal } from "lucide-react";
+import { Archive, CalendarPlus } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Task, TaskPriority } from "../types/task";
 import { getAvailableTags } from "../utils/reschedule";
@@ -45,41 +45,28 @@ export function InboxSection({
   if (tasks.length === 0) return null;
 
   return (
-    <section
-      className={`rounded-[24px] p-3 ${
-        dark
-          ? "border border-white/10 bg-white/10 text-white"
-          : "border border-[var(--tb-border)] bg-[var(--tb-card)] text-[var(--tb-text)] shadow-[0_16px_34px_var(--tb-card-shadow)]"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[16px] ${
-              dark ? "bg-white/12 text-white" : "bg-[#EEF4FF] text-[#4F7CFF]"
-            }`}
-          >
-            <Archive aria-hidden="true" size={20} />
-          </div>
-          <div>
-            <h2 className="text-base font-black">任务池 Inbox</h2>
-            <p className={`mt-0.5 line-clamp-1 text-xs font-semibold ${dark ? "text-white/55" : "text-[var(--tb-muted)]"}`}>
-              没有排进时间轴的任务先收在这里。
-            </p>
-          </div>
-        </div>
-        <SlidersHorizontal aria-hidden="true" className={dark ? "text-white/45" : "text-[var(--tb-muted)]"} size={20} />
+    <section className={dark ? "text-white" : "text-[var(--tb-text)]"}>
+      {/* Section header */}
+      <div className="flex items-center gap-2 pb-2">
+        <Archive
+          aria-hidden="true"
+          className={dark ? "text-white/60" : "text-[var(--tb-muted)]"}
+          size={16}
+        />
+        <h2 className="text-sm font-semibold">任务池</h2>
+        <span className="text-xs text-[var(--tb-muted)]">{tasks.length}</span>
       </div>
 
-      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Filter bar */}
+      <div className="flex gap-1 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {priorityOptions.map((option) => (
           <button
-            className={`min-h-8 shrink-0 rounded-[14px] px-2.5 text-[11px] font-black ${
+            className={`shrink-0 rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px] font-medium transition ${
               priority === option.value
-                ? "bg-[#4F7CFF] text-white"
+                ? "bg-[var(--tb-primary)] text-white"
                 : dark
-                  ? "bg-white/10 text-white/62"
-                  : "bg-[var(--tb-card-soft)] text-[var(--tb-muted)]"
+                  ? "bg-white/8 text-white/55"
+                  : "bg-[var(--tb-segment)] text-[var(--tb-muted)]"
             }`}
             key={option.value}
             onClick={() => setPriority(option.value)}
@@ -89,13 +76,13 @@ export function InboxSection({
           </button>
         ))}
         <select
-          className={`min-h-8 shrink-0 rounded-[14px] border-0 px-2.5 text-[11px] font-black ${
-            dark ? "bg-white/10 text-white" : "bg-[var(--tb-card-soft)] text-[var(--tb-muted)]"
+          className={`shrink-0 rounded-[var(--radius-sm)] border-0 px-2 py-0.5 text-[11px] font-medium ${
+            dark ? "bg-white/8 text-white" : "bg-[var(--tb-segment)] text-[var(--tb-muted)]"
           }`}
           onChange={(event) => setTag(event.target.value)}
           value={tag}
         >
-          <option value="all">全部标签</option>
+          <option value="all">标签</option>
           {tags.map((item) => (
             <option key={item} value={item}>
               {item}
@@ -104,39 +91,42 @@ export function InboxSection({
         </select>
       </div>
 
-      <div className="mt-3 space-y-2">
+      {/* Task list - flat rows */}
+      <div>
         {filteredTasks.length > 0 ? (
-          filteredTasks.slice(0, 6).map((task) => (
-            <article
-              className={`rounded-[18px] p-2.5 ${
-                dark ? "bg-white text-[#111827]" : "bg-[var(--tb-card-solid)] text-[var(--tb-text)]"
-              }`}
+          filteredTasks.slice(0, 8).map((task) => (
+            <div
+              className="flex items-center gap-2 border-b border-[var(--tb-line)] py-2 last:border-b-0"
               key={task.id}
             >
-              <button className="w-full text-left" onClick={() => onOpenTask(task.id)} type="button">
-                <p className="line-clamp-1 text-sm font-black">{task.title}</p>
-                <p className="mt-1 line-clamp-1 text-xs font-bold text-[var(--tb-muted)]">
-                  {priorityLabels[task.priority]} · {task.tags.join(" / ") || "无标签"}
+              <button
+                className="min-w-0 flex-1 text-left"
+                onClick={() => onOpenTask(task.id)}
+                type="button"
+              >
+                <p className="line-clamp-1 text-sm text-[var(--tb-text)]">{task.title}</p>
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--tb-muted)]">
+                  {priorityLabels[task.priority]}
+                  {task.tags.length > 0 ? ` · ${task.tags.join(" / ")}` : ""}
                 </p>
               </button>
-              <div className="mt-2 grid grid-cols-3 gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
-                  className="min-h-8 rounded-[14px] bg-[#EAF0FF] text-[11px] font-black text-[#4F7CFF]"
+                  className="rounded-[var(--radius-xs)] bg-[var(--tb-primary-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tb-primary)]"
                   onClick={() => onScheduleTask(task.id, todayKey)}
                   type="button"
                 >
                   今天
                 </button>
                 <button
-                  className="min-h-8 rounded-[14px] bg-[#F3EEFF] text-[11px] font-black text-[#8B5CF6]"
+                  className="rounded-[var(--radius-xs)] bg-[var(--tb-purple-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tb-purple)]"
                   onClick={() => onScheduleTask(task.id, tomorrowKey)}
                   type="button"
                 >
                   明天
                 </button>
-                <label className="flex min-h-8 items-center justify-center rounded-[14px] bg-[var(--tb-card-soft)] text-[11px] font-black text-[var(--tb-muted)]">
-                  <CalendarPlus aria-hidden="true" className="mr-1" size={14} />
-                  日期
+                <label className="flex cursor-pointer items-center rounded-[var(--radius-xs)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--tb-muted)]">
+                  <CalendarPlus aria-hidden="true" className="mr-0.5" size={11} />
                   <input
                     className="sr-only"
                     onChange={(event) => {
@@ -147,12 +137,12 @@ export function InboxSection({
                   />
                 </label>
               </div>
-            </article>
+            </div>
           ))
         ) : (
-          <div className={`rounded-[20px] p-4 text-center text-sm font-bold ${dark ? "bg-white/8 text-white/55" : "bg-[var(--tb-card-soft)] text-[var(--tb-muted)]"}`}>
-            当前筛选下没有任务。
-          </div>
+          <p className="py-4 text-center text-xs text-[var(--tb-muted)]">
+            当前筛选下没有任务
+          </p>
         )}
       </div>
     </section>

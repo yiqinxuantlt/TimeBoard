@@ -17,54 +17,51 @@ export function RescheduleCard({ onMoveToInbox, onSchedule, tasks }: RescheduleC
   if (tasks.length === 0) return null;
 
   return (
-    <section className="rounded-[26px] border border-[var(--tb-border)] bg-[var(--tb-card)] p-4 shadow-[0_16px_34px_var(--tb-card-shadow)]">
-      <div className="mb-3 flex items-start gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF5DC] text-[#A56A00]">
-          <CalendarClock aria-hidden="true" size={21} />
+    <section className="border-b border-[var(--tb-line)] pb-3 mb-1">
+      <div className="mb-2 flex items-center gap-2">
+        <div className="flex h-6 w-6 items-center justify-center rounded-[var(--radius-md)] bg-[var(--tb-warning-soft)] text-[var(--tb-warning)]">
+          <CalendarClock aria-hidden="true" size={16} />
         </div>
-        <div>
-          <h2 className="text-lg font-black text-[var(--tb-text)]">待重排任务</h2>
-          <p className="mt-1 text-sm font-semibold leading-5 text-[var(--tb-muted)]">
-            这些任务早于今天，还没有完成。
-          </p>
-        </div>
+        <span className="text-sm font-semibold text-[var(--tb-text)]">待重排任务</span>
+        <span className="text-xs text-[var(--tb-muted)]">{tasks.length} 项逾期</span>
       </div>
 
-      <div className="space-y-3">
+      <div>
         {tasks.slice(0, 4).map((task) => (
-          <article className="rounded-[22px] bg-[var(--tb-card-soft)] p-3" key={task.id}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="line-clamp-1 text-sm font-black text-[var(--tb-text)]">{task.title}</p>
-                <p className="mt-1 line-clamp-1 text-xs font-bold text-[var(--tb-muted)]">
-                  原日期 {task.date} · {priorityLabels[task.priority]}优先级
-                </p>
-              </div>
+          <div
+            className="flex items-center gap-3 border-b border-[var(--tb-line)] py-2 last:border-b-0"
+            key={task.id}
+          >
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-1 text-sm text-[var(--tb-text)]">{task.title}</p>
+              <p className="line-clamp-1 text-xs text-[var(--tb-muted)]">
+                {task.date} · {priorityLabels[task.priority]}优先级
+              </p>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="flex shrink-0 items-center gap-1">
               <button
-                className="min-h-10 rounded-2xl bg-[#EAF0FF] text-xs font-black text-[#4F7CFF]"
+                className="rounded-[var(--radius-sm)] bg-[var(--tb-primary-soft)] px-2 py-1 text-[11px] font-medium text-[var(--tb-primary)]"
                 onClick={() => onSchedule(task.id, "today")}
                 type="button"
               >
                 今天
               </button>
               <button
-                className="min-h-10 rounded-2xl bg-[#F3EEFF] text-xs font-black text-[#8B5CF6]"
+                className="rounded-[var(--radius-sm)] bg-[var(--tb-purple-soft)] px-2 py-1 text-[11px] font-medium text-[var(--tb-purple)]"
                 onClick={() => onSchedule(task.id, "tomorrow")}
                 type="button"
               >
                 明天
               </button>
               <button
-                className="min-h-10 rounded-2xl bg-[var(--tb-card-solid)] text-xs font-black text-[var(--tb-muted)]"
+                className="px-2 py-1 text-[11px] font-medium text-[var(--tb-muted)]"
                 onClick={() => onMoveToInbox(task.id)}
                 type="button"
               >
                 暂不处理
               </button>
             </div>
-          </article>
+          </div>
         ))}
       </div>
     </section>

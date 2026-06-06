@@ -118,26 +118,26 @@ export function TaskBottomSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--tb-sheet-scrim)] px-0 backdrop-blur-sm sm:px-3">
+    <div className="sheet-scrim-enter fixed inset-0 z-50 flex items-end justify-center bg-[var(--tb-sheet-scrim)] px-0 backdrop-blur-sm sm:px-3">
       <button
         aria-label="关闭添加任务弹窗"
         className="absolute inset-0 cursor-default"
         onClick={onClose}
         type="button"
       />
-      <section className="task-sheet relative flex flex-col rounded-t-[32px] bg-[var(--tb-elevated)] shadow-[0_-22px_60px_var(--tb-sheet-shadow)]">
+      <section className="sheet-panel-enter task-sheet relative flex flex-col rounded-t-[var(--radius-3xl)] bg-[var(--tb-elevated)] shadow-[0_1px_3px_var(--tb-card-shadow)]">
         <div className="shrink-0 border-b border-[var(--tb-border)] bg-[var(--tb-elevated)] px-5 pb-3 pt-3 backdrop-blur max-[380px]:px-4">
-          <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-[#D6DEEA]" />
+          <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-[var(--tb-handle)]" />
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-black text-[var(--tb-muted)]">{task ? "编辑任务" : "快速添加"}</p>
-              <h2 className="font-display-serif mt-1 text-[clamp(26px,8vw,44px)] font-black leading-none text-[var(--tb-text)]">
+              <p className="text-xs font-semibold text-[var(--tb-muted)]">{task ? "编辑任务" : "快速添加"}</p>
+              <h2 className="mt-1 text-[clamp(26px,8vw,44px)] font-bold leading-none text-[var(--tb-text)]">
                 {task ? "调整任务计划" : "快速添加任务"}
               </h2>
             </div>
             <button
               aria-label="关闭"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-[var(--tb-card-soft)] text-[var(--tb-muted)] transition active:scale-95"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--tb-card-soft)] text-[var(--tb-muted)] transition active:scale-95"
               onClick={onClose}
               type="button"
             >
@@ -147,7 +147,7 @@ export function TaskBottomSheet({
 
           {templates.length > 0 ? (
             <button
-              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[18px] bg-[#EEF4FF] text-sm font-black text-[#4F7CFF] transition active:scale-[0.99]"
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--tb-primary-soft)] text-sm font-semibold text-[var(--tb-primary)] transition active:scale-[0.99]"
               onClick={() => setTemplatePickerOpen(true)}
               type="button"
             >
@@ -161,8 +161,8 @@ export function TaskBottomSheet({
           <div className="form-grid space-y-3">
             <Field label="任务标题">
               <input
-                className={`min-h-13 w-full min-w-0 rounded-[20px] border bg-[var(--tb-field)] px-4 text-base font-black text-[var(--tb-text)] shadow-inner shadow-white/30 ${
-                  titleInvalid ? "border-[#FF6B7A]" : "border-[var(--tb-border)]"
+                className={`min-h-13 w-full min-w-0 rounded-[var(--radius-md)] border bg-[var(--tb-field)] px-4 text-base font-medium text-[var(--tb-text)] shadow-inner shadow-white/30 ${
+                  titleInvalid ? "border-[var(--tb-danger)]" : "border-[var(--tb-border)]"
                 }`}
                 onBlur={() => setTitleTouched(true)}
                 onChange={(event) => updateDraft("title", event.target.value)}
@@ -170,7 +170,7 @@ export function TaskBottomSheet({
                 value={draft.title}
               />
               {titleInvalid ? (
-                <p className="mt-2 text-xs font-black text-[#FF6B7A]">请输入任务标题</p>
+                <p className="mt-2 text-xs font-medium text-[var(--tb-danger)]">请输入任务标题</p>
               ) : null}
             </Field>
 
@@ -189,13 +189,13 @@ export function TaskBottomSheet({
 
               <div className="form-row mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">
                 <input
-                  className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-black text-[var(--tb-text)]"
+                  className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-medium text-[var(--tb-text)]"
                   onChange={(event) => setScheduleDate(event.target.value)}
                   type="date"
                   value={draft.date}
                 />
                 <button
-                  className="min-h-11 shrink-0 rounded-[17px] bg-[var(--tb-card-solid)] px-3 text-xs font-black text-[var(--tb-muted)]"
+                  className="min-h-11 shrink-0 rounded-[17px] bg-[var(--tb-card-solid)] px-3 text-xs font-semibold text-[var(--tb-muted)]"
                   onClick={moveToInbox}
                   type="button"
                 >
@@ -207,13 +207,13 @@ export function TaskBottomSheet({
             <Panel icon={<Clock3 aria-hidden="true" size={17} />} title="时间">
               <div className="form-row grid grid-cols-2 gap-2.5">
                 <input
-                  className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-black text-[var(--tb-text)]"
+                  className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-medium text-[var(--tb-text)]"
                   onChange={(event) => updateDraft("startTime", event.target.value)}
                   type="time"
                   value={draft.startTime}
                 />
                 <input
-                  className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-black text-[var(--tb-text)]"
+                  className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-medium text-[var(--tb-text)]"
                   onChange={(event) => updateDraft("endTime", event.target.value)}
                   type="time"
                   value={draft.endTime}
@@ -237,12 +237,12 @@ export function TaskBottomSheet({
             </div>
 
             <button
-              className="flex min-h-12 w-full items-center justify-between rounded-[20px] border border-[var(--tb-border)] bg-[var(--tb-card-soft)] px-4 text-sm font-black text-[var(--tb-text)] transition active:scale-[0.99]"
+              className="flex min-h-12 w-full items-center justify-between rounded-[var(--radius-md)] border border-[var(--tb-border)] bg-[var(--tb-card-soft)] px-4 text-sm font-semibold text-[var(--tb-text)] transition active:scale-[0.99]"
               onClick={() => setAdvancedOpen((current) => !current)}
               type="button"
             >
               <span className="flex items-center gap-2">
-                <Tags aria-hidden="true" size={17} className="text-[#4F7CFF]" />
+                <Tags aria-hidden="true" size={17} className="text-[var(--tb-primary)]" />
                 高级信息
               </span>
               <ChevronDown
@@ -253,10 +253,11 @@ export function TaskBottomSheet({
             </button>
 
             {advancedOpen ? (
+              <div className="advanced-expand">
               <div className="space-y-3">
                 <Field label="描述">
                   <textarea
-                    className="min-h-20 w-full min-w-0 resize-none rounded-[20px] border border-[var(--tb-border)] bg-[var(--tb-field)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--tb-text)]"
+                    className="min-h-20 w-full min-w-0 resize-none rounded-[var(--radius-md)] border border-[var(--tb-border)] bg-[var(--tb-field)] px-4 py-3 text-sm font-semibold leading-6 text-[var(--tb-text)]"
                     onChange={(event) => updateDraft("description", event.target.value)}
                     placeholder="补充任务背景、验收标准或备注"
                     value={draft.description}
@@ -265,7 +266,7 @@ export function TaskBottomSheet({
 
                 <Field label="标签">
                   <input
-                    className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-field)] px-3 text-sm font-black text-[var(--tb-text)]"
+                    className="min-h-11 w-full min-w-0 rounded-[17px] border border-[var(--tb-border)] bg-[var(--tb-field)] px-3 text-sm font-medium text-[var(--tb-text)]"
                     onChange={(event) => setTagText(event.target.value)}
                     placeholder="复习，考试"
                     value={tagText}
@@ -275,7 +276,7 @@ export function TaskBottomSheet({
                 <Panel
                   action={
                     <button
-                      className="flex min-h-9 items-center gap-1 rounded-[15px] bg-[#EEF4FF] px-3 text-xs font-black text-[#4F7CFF]"
+                      className="flex min-h-9 items-center gap-1 rounded-[15px] bg-[var(--tb-primary-soft)] px-3 text-xs font-semibold text-[var(--tb-primary)]"
                       onClick={() => updateDraft("subtasks", [...draft.subtasks, emptySubtask()])}
                       type="button"
                     >
@@ -295,7 +296,7 @@ export function TaskBottomSheet({
                     {draft.subtasks.map((subtask) => (
                       <div className="flex min-w-0 gap-2" key={subtask.id}>
                         <input
-                          className="min-h-10 min-w-0 flex-1 rounded-[16px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-bold text-[var(--tb-text)]"
+                          className="min-h-10 min-w-0 flex-1 rounded-[16px] border border-[var(--tb-border)] bg-[var(--tb-card-solid)] px-3 text-sm font-medium text-[var(--tb-text)]"
                           onChange={(event) =>
                             updateDraft(
                               "subtasks",
@@ -309,7 +310,7 @@ export function TaskBottomSheet({
                         />
                         <button
                           aria-label="删除子任务"
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-[#FFF0F2] text-[#FF6B7A]"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-[var(--tb-danger-soft)] text-[var(--tb-danger)]"
                           onClick={() =>
                             updateDraft(
                               "subtasks",
@@ -325,13 +326,14 @@ export function TaskBottomSheet({
                   </div>
                 </Panel>
               </div>
+              </div>
             ) : null}
           </div>
         </div>
 
         <div className="sheet-footer border-t border-[var(--tb-border)] bg-[var(--tb-elevated)] px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 backdrop-blur max-[380px]:px-4">
           <button
-            className="flex min-h-13 w-full items-center justify-center gap-2 rounded-[21px] bg-[linear-gradient(135deg,#4F7CFF,#8B5CF6)] text-base font-black text-white shadow-[0_14px_28px_rgba(79,124,255,0.34)] transition active:scale-[0.99]"
+            className="flex min-h-13 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--tb-primary)] text-base font-bold text-white shadow-[0_1px_3px_var(--tb-card-shadow)] transition active:scale-[0.99]"
             onClick={submitForm}
             type="button"
           >
@@ -366,7 +368,7 @@ export function TaskBottomSheet({
 function Field({ children, label }: { children: ReactNode; label: string }) {
   return (
     <label className="form-field block">
-      <span className="mb-2 block text-sm font-black text-[var(--tb-muted)]">{label}</span>
+      <span className="mb-2 block text-sm font-semibold text-[var(--tb-muted)]">{label}</span>
       {children}
     </label>
   );
@@ -384,10 +386,10 @@ function Panel({
   title: string;
 }) {
   return (
-    <section className="form-field rounded-[22px] border border-[var(--tb-border)] bg-[var(--tb-card-soft)] p-3">
+    <section className="form-field rounded-[var(--radius-lg)] border border-[var(--tb-border)] bg-[var(--tb-card-soft)] p-3">
       <div className="mb-2.5 flex min-w-0 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2 text-sm font-black text-[var(--tb-text)]">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[14px] bg-[var(--tb-card-solid)] text-[#4F7CFF] shadow-sm">
+        <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--tb-text)]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-[14px] bg-[var(--tb-card-solid)] text-[var(--tb-primary)] shadow-sm">
             {icon}
           </span>
           {title}
@@ -410,8 +412,8 @@ function QuickButton({
 }) {
   return (
     <button
-      className={`min-h-10 min-w-0 rounded-[16px] px-1 text-sm font-black transition active:scale-[0.98] ${
-        active ? "bg-[#4F7CFF] text-white shadow-sm" : "bg-[var(--tb-card-solid)] text-[var(--tb-muted)]"
+      className={`min-h-10 min-w-0 rounded-[16px] px-1 text-sm font-semibold transition active:scale-[0.98] ${
+        active ? "bg-[var(--tb-primary)] text-white shadow-sm" : "bg-[var(--tb-card-solid)] text-[var(--tb-muted)]"
       }`}
       onClick={onClick}
       type="button"
@@ -436,10 +438,10 @@ function SegmentedControl<T extends string>({
 }) {
   return (
     <Panel icon={icon} title={label}>
-      <div className="grid min-w-0 grid-cols-3 gap-1 rounded-[18px] bg-[var(--tb-segment)] p-1">
+      <div className="grid min-w-0 grid-cols-3 gap-1 rounded-[var(--radius-md)] bg-[var(--tb-segment)] p-1">
         {options.map((option) => (
           <button
-            className={`min-h-10 min-w-0 rounded-[15px] px-1 text-sm font-black transition ${
+            className={`min-h-10 min-w-0 rounded-[15px] px-1 text-sm font-semibold transition ${
               value === option.value ? "bg-[var(--tb-card-solid)] text-[var(--tb-text)] shadow-sm" : "text-[var(--tb-muted)]"
             }`}
             key={option.value}
@@ -465,10 +467,10 @@ function PriorityControl({
 }) {
   return (
     <Panel icon={icon} title="优先级">
-      <div className="grid min-w-0 grid-cols-3 gap-1 rounded-[18px] bg-[var(--tb-segment)] p-1">
+      <div className="grid min-w-0 grid-cols-3 gap-1 rounded-[var(--radius-md)] bg-[var(--tb-segment)] p-1">
         {priorityOptions.map((option) => (
           <button
-            className={`min-h-10 min-w-0 rounded-[15px] px-1 text-sm font-black transition ${
+            className={`min-h-10 min-w-0 rounded-[15px] px-1 text-sm font-semibold transition ${
               value === option.value ? "bg-[var(--tb-card-solid)] shadow-sm" : "text-[var(--tb-muted)]"
             }`}
             key={option.value}
